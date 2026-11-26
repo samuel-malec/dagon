@@ -1,0 +1,12 @@
+; expect-error: numeric literal is out of range for the current i32-only encoding
+; A literal too large even for a 64-bit integer is rejected with the same
+; range error instead of wrapping or crashing.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_99999999999999999999 → a
+        jsvalue drop a
+    )
+)

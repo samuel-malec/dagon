@@ -1,0 +1,11 @@
+; expect-error: missing main::run or __toplevel__::run function
+; 'main' exists, but its function is not called 'run'.
+
+structure main
+(
+    start = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue drop a
+    )
+)

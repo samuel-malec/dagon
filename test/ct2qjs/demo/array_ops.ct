@@ -1,0 +1,317 @@
+; Arrays in depth: the 'length' property, push/pop with every kind of element
+; (falsy ones included), growing past the end with set, overwriting, nesting,
+; and the reference semantics of dup. stack.ct only pops integers back off.
+
+string "length"
+string "two"
+string "x"
+string "1"
+
+structure main
+(
+    run = λ
+    (
+        ; --- an empty array ---
+        jsvalue cons_arr → v1
+        ; [].length === 0
+        jsvalue dup v1 → v2 v3
+        jsvalue cons_str_0 → v4
+        jsvalue get v3 v4 → v5
+        jsvalue cons_0 → v6
+        jsvalue seq? v5 v6 → v7
+        jsvalue assert v7
+        ; [][0] is undefined
+        jsvalue dup v2 → v8 v9
+        jsvalue cons_0 → v10
+        jsvalue get v9 v10 → v11
+        jsvalue cons_undef → v12
+        jsvalue seq? v11 v12 → v13
+        jsvalue assert v13
+
+        ; --- push grows the array one element at a time ---
+        jsvalue cons_7 → v14
+        jsvalue push v8 v14 → v15
+        ; length === 1
+        jsvalue dup v15 → v16 v17
+        jsvalue cons_str_0 → v18
+        jsvalue get v17 v18 → v19
+        jsvalue cons_1 → v20
+        jsvalue seq? v19 v20 → v21
+        jsvalue assert v21
+        jsvalue dup v16 → v22 v23
+        jsvalue cons_0 → v24
+        jsvalue get v23 v24 → v25
+        jsvalue cons_7 → v26
+        jsvalue seq? v25 v26 → v27
+        jsvalue assert v27
+        jsvalue cons_str_1 → v28
+        jsvalue push v22 v28 → v29
+        jsvalue cons_true → v30
+        jsvalue push v29 v30 → v31
+        jsvalue cons_undef → v32
+        jsvalue push v31 v32 → v33
+        jsvalue cons_false → v34
+        jsvalue push v33 v34 → v35
+        ; pushing undefined still counts: length === 5
+        jsvalue dup v35 → v36 v37
+        jsvalue cons_str_0 → v38
+        jsvalue get v37 v38 → v39
+        jsvalue cons_5 → v40
+        jsvalue seq? v39 v40 → v41
+        jsvalue assert v41
+        jsvalue dup v36 → v42 v43
+        jsvalue cons_0 → v44
+        jsvalue get v43 v44 → v45
+        jsvalue cons_7 → v46
+        jsvalue seq? v45 v46 → v47
+        jsvalue assert v47
+        jsvalue dup v42 → v48 v49
+        jsvalue cons_1 → v50
+        jsvalue get v49 v50 → v51
+        jsvalue cons_str_1 → v52
+        jsvalue seq? v51 v52 → v53
+        jsvalue assert v53
+        jsvalue dup v48 → v54 v55
+        jsvalue cons_2 → v56
+        jsvalue get v55 v56 → v57
+        jsvalue cons_true → v58
+        jsvalue seq? v57 v58 → v59
+        jsvalue assert v59
+        jsvalue dup v54 → v60 v61
+        jsvalue cons_3 → v62
+        jsvalue get v61 v62 → v63
+        jsvalue cons_undef → v64
+        jsvalue seq? v63 v64 → v65
+        jsvalue assert v65
+        jsvalue dup v60 → v66 v67
+        jsvalue cons_4 → v68
+        jsvalue get v67 v68 → v69
+        jsvalue cons_false → v70
+        jsvalue seq? v69 v70 → v71
+        jsvalue assert v71
+        ; one past the end is undefined
+        jsvalue dup v66 → v72 v73
+        jsvalue cons_5 → v74
+        jsvalue get v73 v74 → v75
+        jsvalue cons_undef → v76
+        jsvalue seq? v75 v76 → v77
+        jsvalue assert v77
+
+        ; --- pop returns the last element and shrinks the array ---
+        ; pop -> false (a falsy element is returned, not mistaken for 'empty')
+        jsvalue pop v72 → v78 v79
+        jsvalue cons_false → v80
+        jsvalue seq? v78 v80 → v81
+        jsvalue assert v81
+        jsvalue dup v79 → v82 v83
+        jsvalue cons_str_0 → v84
+        jsvalue get v83 v84 → v85
+        jsvalue cons_4 → v86
+        jsvalue seq? v85 v86 → v87
+        jsvalue assert v87
+        ; the popped slot is really gone
+        jsvalue dup v82 → v88 v89
+        jsvalue cons_4 → v90
+        jsvalue get v89 v90 → v91
+        jsvalue cons_undef → v92
+        jsvalue seq? v91 v92 → v93
+        jsvalue assert v93
+        ; pop -> undefined (and the length still drops)
+        jsvalue pop v88 → v94 v95
+        jsvalue cons_undef → v96
+        jsvalue seq? v94 v96 → v97
+        jsvalue assert v97
+        jsvalue dup v95 → v98 v99
+        jsvalue cons_str_0 → v100
+        jsvalue get v99 v100 → v101
+        jsvalue cons_3 → v102
+        jsvalue seq? v101 v102 → v103
+        jsvalue assert v103
+        jsvalue pop v98 → v104 v105
+        jsvalue cons_true → v106
+        jsvalue seq? v104 v106 → v107
+        jsvalue assert v107
+        jsvalue pop v105 → v108 v109
+        jsvalue cons_str_1 → v110
+        jsvalue seq? v108 v110 → v111
+        jsvalue assert v111
+        jsvalue pop v109 → v112 v113
+        jsvalue cons_7 → v114
+        jsvalue seq? v112 v114 → v115
+        jsvalue assert v115
+        ; back to empty
+        jsvalue dup v113 → v116 v117
+        jsvalue cons_str_0 → v118
+        jsvalue get v117 v118 → v119
+        jsvalue cons_0 → v120
+        jsvalue seq? v119 v120 → v121
+        jsvalue assert v121
+        jsvalue dup v116 → v122 v123
+        jsvalue cons_0 → v124
+        jsvalue get v123 v124 → v125
+        jsvalue cons_undef → v126
+        jsvalue seq? v125 v126 → v127
+        jsvalue assert v127
+
+        ; --- and it can be refilled ---
+        jsvalue cons_9 → v128
+        jsvalue push v122 v128 → v129
+        jsvalue dup v129 → v130 v131
+        jsvalue cons_str_0 → v132
+        jsvalue get v131 v132 → v133
+        jsvalue cons_1 → v134
+        jsvalue seq? v133 v134 → v135
+        jsvalue assert v135
+        jsvalue dup v130 → v136 v137
+        jsvalue cons_0 → v138
+        jsvalue get v137 v138 → v139
+        jsvalue cons_9 → v140
+        jsvalue seq? v139 v140 → v141
+        jsvalue assert v141
+        jsvalue pop v136 → v142 v143
+        jsvalue cons_9 → v144
+        jsvalue seq? v142 v144 → v145
+        jsvalue assert v145
+        jsvalue drop v143
+
+        ; --- set past the end leaves holes that read as undefined ---
+        jsvalue cons_arr → v146
+        jsvalue cons_3 → v147
+        jsvalue cons_1 → v148
+        jsvalue set v146 v147 v148 → v149
+        ; b[3] = 1 makes length 4
+        jsvalue dup v149 → v150 v151
+        jsvalue cons_str_0 → v152
+        jsvalue get v151 v152 → v153
+        jsvalue cons_4 → v154
+        jsvalue seq? v153 v154 → v155
+        jsvalue assert v155
+        jsvalue dup v150 → v156 v157
+        jsvalue cons_0 → v158
+        jsvalue get v157 v158 → v159
+        jsvalue cons_undef → v160
+        jsvalue seq? v159 v160 → v161
+        jsvalue assert v161
+        jsvalue dup v156 → v162 v163
+        jsvalue cons_2 → v164
+        jsvalue get v163 v164 → v165
+        jsvalue cons_undef → v166
+        jsvalue seq? v165 v166 → v167
+        jsvalue assert v167
+        jsvalue dup v162 → v168 v169
+        jsvalue cons_3 → v170
+        jsvalue get v169 v170 → v171
+        jsvalue cons_1 → v172
+        jsvalue seq? v171 v172 → v173
+        jsvalue assert v173
+        jsvalue cons_2 → v174
+        jsvalue push v168 v174 → v175
+        ; push appends after the hole-filled tail
+        jsvalue dup v175 → v176 v177
+        jsvalue cons_str_0 → v178
+        jsvalue get v177 v178 → v179
+        jsvalue cons_5 → v180
+        jsvalue seq? v179 v180 → v181
+        jsvalue assert v181
+        jsvalue dup v176 → v182 v183
+        jsvalue cons_4 → v184
+        jsvalue get v183 v184 → v185
+        jsvalue cons_2 → v186
+        jsvalue seq? v185 v186 → v187
+        jsvalue assert v187
+        jsvalue drop v182
+
+        ; --- set overwrites in place; the length does not change ---
+        jsvalue cons_arr → v188
+        jsvalue cons_0 → v189
+        jsvalue cons_5 → v190
+        jsvalue set v188 v189 v190 → v191
+        jsvalue cons_0 → v192
+        jsvalue cons_6 → v193
+        jsvalue set v191 v192 v193 → v194
+        jsvalue dup v194 → v195 v196
+        jsvalue cons_str_0 → v197
+        jsvalue get v196 v197 → v198
+        jsvalue cons_1 → v199
+        jsvalue seq? v198 v199 → v200
+        jsvalue assert v200
+        jsvalue dup v195 → v201 v202
+        jsvalue cons_0 → v203
+        jsvalue get v202 v203 → v204
+        jsvalue cons_6 → v205
+        jsvalue seq? v204 v205 → v206
+        jsvalue assert v206
+        jsvalue cons_1 → v207
+        jsvalue cons_str_2 → v208
+        jsvalue set v201 v207 v208 → v209
+        ; an index given as the string "1" finds element 1
+        jsvalue dup v209 → v210 v211
+        jsvalue cons_str_3 → v212
+        jsvalue get v211 v212 → v213
+        jsvalue cons_str_2 → v214
+        jsvalue seq? v213 v214 → v215
+        jsvalue assert v215
+        ; a negative index is just a missing property
+        jsvalue dup v210 → v216 v217
+        jsvalue cons_1 → v218
+        jsvalue neg v218 → v219
+        jsvalue get v217 v219 → v220
+        jsvalue cons_undef → v221
+        jsvalue seq? v220 v221 → v222
+        jsvalue assert v222
+        jsvalue dup v216 → v223 v224
+        jsvalue cons_str_0 → v225
+        jsvalue get v224 v225 → v226
+        jsvalue cons_2 → v227
+        jsvalue seq? v226 v227 → v228
+        jsvalue assert v228
+        jsvalue drop v223
+
+        ; --- arrays nest: an inner array survives a push/pop round trip ---
+        jsvalue cons_arr → v229
+        jsvalue cons_10 → v230
+        jsvalue push v229 v230 → v231
+        jsvalue cons_20 → v232
+        jsvalue push v231 v232 → v233
+        jsvalue cons_arr → v234
+        jsvalue push v234 v233 → v235
+        jsvalue pop v235 → v236 v237
+        jsvalue drop v237
+        ; inner.length === 2
+        jsvalue dup v236 → v238 v239
+        jsvalue cons_str_0 → v240
+        jsvalue get v239 v240 → v241
+        jsvalue cons_2 → v242
+        jsvalue seq? v241 v242 → v243
+        jsvalue assert v243
+        ; inner[1] === 20
+        jsvalue dup v238 → v244 v245
+        jsvalue cons_1 → v246
+        jsvalue get v245 v246 → v247
+        jsvalue cons_20 → v248
+        jsvalue seq? v247 v248 → v249
+        jsvalue assert v249
+        jsvalue drop v244
+
+        ; --- dup aliases an array: a push through one reference shows in the other ---
+        jsvalue cons_arr → v250
+        jsvalue dup v250 → v251 v252
+        jsvalue cons_5 → v253
+        jsvalue push v251 v253 → v254
+        jsvalue drop v254
+        ; length seen through the second reference
+        jsvalue dup v252 → v255 v256
+        jsvalue cons_str_0 → v257
+        jsvalue get v256 v257 → v258
+        jsvalue cons_1 → v259
+        jsvalue seq? v258 v259 → v260
+        jsvalue assert v260
+        jsvalue dup v255 → v261 v262
+        jsvalue cons_0 → v263
+        jsvalue get v262 v263 → v264
+        jsvalue cons_5 → v265
+        jsvalue seq? v264 v265 → v266
+        jsvalue assert v266
+        jsvalue drop v261
+    )
+)

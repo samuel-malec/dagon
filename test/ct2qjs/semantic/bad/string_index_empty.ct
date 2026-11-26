@@ -1,0 +1,13 @@
+; expect-error: invalid string-pool index
+; 'cons_str_' with no index after the underscore.
+
+string "only"
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_str_ → a
+        jsvalue drop a
+    )
+)

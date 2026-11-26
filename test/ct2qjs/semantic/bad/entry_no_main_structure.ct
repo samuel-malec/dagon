@@ -1,0 +1,12 @@
+; expect-error: missing main::run or __toplevel__::run function
+; The program has a function ('helper::run'), but the entry point must
+; be 'run' inside a structure called 'main' (or '__toplevel__').
+
+structure helper
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue drop a
+    )
+)

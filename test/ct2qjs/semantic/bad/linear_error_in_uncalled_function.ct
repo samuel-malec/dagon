@@ -1,0 +1,20 @@
+; expect-error: slot alloc underflow for name: ghost
+; Every function of the program is checked, not just the ones reachable
+; from main: 'helper::unused' is never called but still has to be well-formed.
+
+structure helper
+(
+    unused = λ
+    (
+        jsvalue assert ghost
+    )
+)
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → ok
+        jsvalue assert ok
+    )
+)

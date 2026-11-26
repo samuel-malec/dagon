@@ -1,0 +1,17 @@
+; expect-error: f__j::call: expects at least 1 input (the callee) and exactly 1 output, got 1 and 2
+; 'call' must name exactly one result; here it names two.
+
+structure main
+(
+    run = λ
+    (
+        main callee → ref
+        f__j call ref → r s
+    )
+
+    callee = λ
+    (
+        jsvalue cons_1 → x
+        jsvalue drop x
+    )
+)

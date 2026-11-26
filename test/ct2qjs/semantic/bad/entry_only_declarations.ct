@@ -1,0 +1,15 @@
+; expect-error: no functions to compile
+; Types, signatures and builtin bindings are declarations, not code:
+; with no function body anywhere there is nothing to compile.
+
+type thing
+
+signature sig[ T ]
+(
+    op ∷ T → T
+)
+
+structure custom
+(
+    mv = qjs_val_move
+)

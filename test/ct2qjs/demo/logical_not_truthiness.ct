@@ -1,0 +1,181 @@
+; 'not' (logical negation) over every kind of value: it must follow JS
+; truthiness and must always produce a real boolean (checked with seq?).
+; Falsy: 0, -0, NaN, "", undefined, false. Everything else is truthy,
+; including "0", [] and {}.
+
+string ""
+string "0"
+string "a"
+string "x"
+
+structure main
+(
+    run = λ
+    (
+        ; --- falsy values negate to true ---
+        ; !0 === true
+        jsvalue cons_0 → v1
+        jsvalue not v1 → v2
+        jsvalue cons_true → v3
+        jsvalue seq? v2 v3 → v4
+        jsvalue assert v4
+
+        ; !-0 === true
+        jsvalue cons_0 → v5
+        jsvalue neg v5 → v6
+        jsvalue not v6 → v7
+        jsvalue cons_true → v8
+        jsvalue seq? v7 v8 → v9
+        jsvalue assert v9
+
+        ; !NaN === true
+        jsvalue cons_0 → v10
+        jsvalue cons_0 → v11
+        jsvalue div v10 v11 → v12
+        jsvalue not v12 → v13
+        jsvalue cons_true → v14
+        jsvalue seq? v13 v14 → v15
+        jsvalue assert v15
+
+        ; !"" === true
+        jsvalue cons_str_0 → v16
+        jsvalue not v16 → v17
+        jsvalue cons_true → v18
+        jsvalue seq? v17 v18 → v19
+        jsvalue assert v19
+
+        ; !undefined === true
+        jsvalue cons_undef → v20
+        jsvalue not v20 → v21
+        jsvalue cons_true → v22
+        jsvalue seq? v21 v22 → v23
+        jsvalue assert v23
+
+        ; !false === true
+        jsvalue cons_false → v24
+        jsvalue not v24 → v25
+        jsvalue cons_true → v26
+        jsvalue seq? v25 v26 → v27
+        jsvalue assert v27
+
+        ; --- truthy values negate to false ---
+        ; !1 === false
+        jsvalue cons_1 → v28
+        jsvalue not v28 → v29
+        jsvalue cons_false → v30
+        jsvalue seq? v29 v30 → v31
+        jsvalue assert v31
+
+        ; !-1 === false
+        jsvalue cons_1 → v32
+        jsvalue neg v32 → v33
+        jsvalue not v33 → v34
+        jsvalue cons_false → v35
+        jsvalue seq? v34 v35 → v36
+        jsvalue assert v36
+
+        ; !INT32_MAX === false
+        jsvalue cons_2147483647 → v37
+        jsvalue not v37 → v38
+        jsvalue cons_false → v39
+        jsvalue seq? v38 v39 → v40
+        jsvalue assert v40
+
+        ; !"0" === false
+        jsvalue cons_str_1 → v41
+        jsvalue not v41 → v42
+        jsvalue cons_false → v43
+        jsvalue seq? v42 v43 → v44
+        jsvalue assert v44
+
+        ; !"a" === false
+        jsvalue cons_str_2 → v45
+        jsvalue not v45 → v46
+        jsvalue cons_false → v47
+        jsvalue seq? v46 v47 → v48
+        jsvalue assert v48
+
+        ; !true === false
+        jsvalue cons_true → v49
+        jsvalue not v49 → v50
+        jsvalue cons_false → v51
+        jsvalue seq? v50 v51 → v52
+        jsvalue assert v52
+
+        ; !Infinity === false
+        jsvalue cons_1 → v53
+        jsvalue cons_0 → v54
+        jsvalue div v53 v54 → v55
+        jsvalue not v55 → v56
+        jsvalue cons_false → v57
+        jsvalue seq? v56 v57 → v58
+        jsvalue assert v58
+
+        ; !{} === false (empty containers are truthy)
+        jsvalue cons_obj → c
+        jsvalue not c → nc
+        jsvalue cons_false → v59
+        jsvalue seq? nc v59 → r
+        jsvalue assert r
+
+        ; ![] === false (empty containers are truthy)
+        jsvalue cons_arr → c
+        jsvalue not c → nc
+        jsvalue cons_false → v60
+        jsvalue seq? nc v60 → r
+        jsvalue assert r
+
+        ; --- double negation normalises to a boolean ---
+        ; !!5 === true
+        jsvalue cons_5 → v61
+        jsvalue not v61 → v62
+        jsvalue not v62 → v63
+        jsvalue cons_true → v64
+        jsvalue seq? v63 v64 → v65
+        jsvalue assert v65
+
+        ; !!0 === false
+        jsvalue cons_0 → v66
+        jsvalue not v66 → v67
+        jsvalue not v67 → v68
+        jsvalue cons_false → v69
+        jsvalue seq? v68 v69 → v70
+        jsvalue assert v70
+
+        ; !!"" === false
+        jsvalue cons_str_0 → v71
+        jsvalue not v71 → v72
+        jsvalue not v72 → v73
+        jsvalue cons_false → v74
+        jsvalue seq? v73 v74 → v75
+        jsvalue assert v75
+
+        ; !!"x" === true
+        jsvalue cons_str_3 → v76
+        jsvalue not v76 → v77
+        jsvalue not v77 → v78
+        jsvalue cons_true → v79
+        jsvalue seq? v78 v79 → v80
+        jsvalue assert v80
+
+        ; --- a comparison result feeds 'not' directly ---
+        ; ((!(2 < 1)) === true)
+        jsvalue cons_2 → v81
+        jsvalue cons_1 → v82
+        jsvalue lt? v81 v82 → v83
+        jsvalue not v83 → v84
+        jsvalue cons_true → v85
+        jsvalue seq? v84 v85 → v86
+        jsvalue assert v86
+
+        ; ((!(!(1 < 2))) === true)
+        jsvalue cons_1 → v87
+        jsvalue cons_2 → v88
+        jsvalue lt? v87 v88 → v89
+        jsvalue not v89 → v90
+        jsvalue not v90 → v91
+        jsvalue cons_true → v92
+        jsvalue seq? v91 v92 → v93
+        jsvalue assert v93
+    )
+)

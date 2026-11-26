@@ -1,0 +1,13 @@
+; expect-error: slot alloc underflow for name: a
+; One instruction may not read the same name twice: 'add a a' needs
+; the value two times, and only dup can provide a second copy.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue add a a → b
+        jsvalue assert b
+    )
+)

@@ -1,0 +1,12 @@
+; expect-error: f__j::opt: expects exactly 2 inputs (cond, fn ref) and 1 output, got 1 and 1
+; 'opt' takes a condition and a function reference; the function
+; reference is missing.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → c
+        f__j opt c → r
+    )
+)

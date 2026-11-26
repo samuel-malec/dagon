@@ -1,0 +1,158 @@
+; sub/mul/neg edge cases that arithmetic.ct and unary.ct do not reach: operand
+; order, mixed signs, zero, and coercion of non-number operands. Results are
+; compared with seq? (===), so a result of the wrong type would fail too.
+
+string "5"
+string "3"
+string "4"
+
+structure main
+(
+    run = λ
+    (
+        ; --- sub ---
+        ; ((10 - 3) === 7)
+        jsvalue cons_10 → v1
+        jsvalue cons_3 → v2
+        jsvalue sub v1 v2 → v3
+        jsvalue cons_7 → v4
+        jsvalue seq? v3 v4 → v5
+        jsvalue assert v5
+
+        ; ((3 - 10) === (-7))   -- operand order matters
+        jsvalue cons_3 → v6
+        jsvalue cons_10 → v7
+        jsvalue sub v6 v7 → v8
+        jsvalue cons_7 → v9
+        jsvalue neg v9 → v10
+        jsvalue seq? v8 v10 → v11
+        jsvalue assert v11
+
+        ; (((-4) - (-6)) === 2)
+        jsvalue cons_4 → v12
+        jsvalue neg v12 → v13
+        jsvalue cons_6 → v14
+        jsvalue neg v14 → v15
+        jsvalue sub v13 v15 → v16
+        jsvalue cons_2 → v17
+        jsvalue seq? v16 v17 → v18
+        jsvalue assert v18
+
+        ; ((0 - 0) === 0)
+        jsvalue cons_0 → v19
+        jsvalue cons_0 → v20
+        jsvalue sub v19 v20 → v21
+        jsvalue cons_0 → v22
+        jsvalue seq? v21 v22 → v23
+        jsvalue assert v23
+
+        ; (("5" - 2) === 3)   -- string operand is coerced
+        jsvalue cons_str_0 → v24
+        jsvalue cons_2 → v25
+        jsvalue sub v24 v25 → v26
+        jsvalue cons_3 → v27
+        jsvalue seq? v26 v27 → v28
+        jsvalue assert v28
+
+        ; --- mul ---
+        ; (((-3) * 4) === (-12))
+        jsvalue cons_3 → v29
+        jsvalue neg v29 → v30
+        jsvalue cons_4 → v31
+        jsvalue mul v30 v31 → v32
+        jsvalue cons_12 → v33
+        jsvalue neg v33 → v34
+        jsvalue seq? v32 v34 → v35
+        jsvalue assert v35
+
+        ; (((-3) * (-4)) === 12)
+        jsvalue cons_3 → v36
+        jsvalue neg v36 → v37
+        jsvalue cons_4 → v38
+        jsvalue neg v38 → v39
+        jsvalue mul v37 v39 → v40
+        jsvalue cons_12 → v41
+        jsvalue seq? v40 v41 → v42
+        jsvalue assert v42
+
+        ; ((0 * 5) === 0)
+        jsvalue cons_0 → v43
+        jsvalue cons_5 → v44
+        jsvalue mul v43 v44 → v45
+        jsvalue cons_0 → v46
+        jsvalue seq? v45 v46 → v47
+        jsvalue assert v47
+
+        ; ((7 * 1) === 7)
+        jsvalue cons_7 → v48
+        jsvalue cons_1 → v49
+        jsvalue mul v48 v49 → v50
+        jsvalue cons_7 → v51
+        jsvalue seq? v50 v51 → v52
+        jsvalue assert v52
+
+        ; (("3" * "4") === 12)
+        jsvalue cons_str_1 → v53
+        jsvalue cons_str_2 → v54
+        jsvalue mul v53 v54 → v55
+        jsvalue cons_12 → v56
+        jsvalue seq? v55 v56 → v57
+        jsvalue assert v57
+
+        ; --- neg ---
+        ; ((-(-5)) === 5)
+        jsvalue cons_5 → v58
+        jsvalue neg v58 → v59
+        jsvalue neg v59 → v60
+        jsvalue cons_5 → v61
+        jsvalue seq? v60 v61 → v62
+        jsvalue assert v62
+
+        ; ((-"3") === (-3))
+        jsvalue cons_str_1 → v63
+        jsvalue neg v63 → v64
+        jsvalue cons_3 → v65
+        jsvalue neg v65 → v66
+        jsvalue seq? v64 v66 → v67
+        jsvalue assert v67
+
+        ; ((-true) === (-1))
+        jsvalue cons_true → v68
+        jsvalue neg v68 → v69
+        jsvalue cons_1 → v70
+        jsvalue neg v70 → v71
+        jsvalue seq? v69 v71 → v72
+        jsvalue assert v72
+
+        ; ((-0) === 0)   -- -0 === 0
+        jsvalue cons_0 → v73
+        jsvalue neg v73 → v74
+        jsvalue cons_0 → v75
+        jsvalue seq? v74 v75 → v76
+        jsvalue assert v76
+
+        ; ((1 / (-0)) < 0)   -- but 1 / -0 is -Infinity
+        jsvalue cons_1 → v77
+        jsvalue cons_0 → v78
+        jsvalue neg v78 → v79
+        jsvalue div v77 v79 → v80
+        jsvalue cons_0 → v81
+        jsvalue lt? v80 v81 → v82
+        jsvalue assert v82
+
+        ; --- mixed expression ---
+        ; ((((2 + 3) * 4) - (6 / 2)) === 17)   -- (2+3)*4 - 6/2
+        jsvalue cons_2 → v83
+        jsvalue cons_3 → v84
+        jsvalue add v83 v84 → v85
+        jsvalue cons_4 → v86
+        jsvalue mul v85 v86 → v87
+        jsvalue cons_6 → v88
+        jsvalue cons_2 → v89
+        jsvalue div v88 v89 → v90
+        jsvalue sub v87 v90 → v91
+        jsvalue cons_17 → v92
+        jsvalue seq? v91 v92 → v93
+        jsvalue assert v93
+    )
+)

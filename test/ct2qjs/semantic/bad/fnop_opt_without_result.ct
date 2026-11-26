@@ -1,0 +1,18 @@
+; expect-error: f__j::opt: expects exactly 2 inputs (cond, fn ref) and 1 output, got 2 and 0
+; 'opt' must name its result; here it is not bound.
+
+structure main
+(
+    run = λ
+    (
+        main callee → ref
+        jsvalue cons_1 → c
+        f__j opt c ref
+    )
+
+    callee = λ
+    (
+        jsvalue cons_1 → x
+        jsvalue drop x
+    )
+)

@@ -1,0 +1,252 @@
+; band/bor/bxor edge cases that bitwise.ct does not reach: negative operands
+; (two's complement), identities, and the 32-bit wrap-around / truncation that
+; ToInt32 applies to doubles and to non-number operands.
+
+string "12"
+
+structure main
+(
+    run = λ
+    (
+        ; --- band ---
+        ; (((-1) & 255) === 255)
+        jsvalue cons_1 → v1
+        jsvalue neg v1 → v2
+        jsvalue cons_255 → v3
+        jsvalue band v2 v3 → v4
+        jsvalue cons_255 → v5
+        jsvalue seq? v4 v5 → v6
+        jsvalue assert v6
+
+        ; (((-256) & 255) === 0)
+        jsvalue cons_256 → v7
+        jsvalue neg v7 → v8
+        jsvalue cons_255 → v9
+        jsvalue band v8 v9 → v10
+        jsvalue cons_0 → v11
+        jsvalue seq? v10 v11 → v12
+        jsvalue assert v12
+
+        ; (((-2) & 3) === 2)
+        jsvalue cons_2 → v13
+        jsvalue neg v13 → v14
+        jsvalue cons_3 → v15
+        jsvalue band v14 v15 → v16
+        jsvalue cons_2 → v17
+        jsvalue seq? v16 v17 → v18
+        jsvalue assert v18
+
+        ; ((5 & 0) === 0)
+        jsvalue cons_5 → v19
+        jsvalue cons_0 → v20
+        jsvalue band v19 v20 → v21
+        jsvalue cons_0 → v22
+        jsvalue seq? v21 v22 → v23
+        jsvalue assert v23
+
+        ; ((5 & 5) === 5)
+        jsvalue cons_5 → v24
+        jsvalue cons_5 → v25
+        jsvalue band v24 v25 → v26
+        jsvalue cons_5 → v27
+        jsvalue seq? v26 v27 → v28
+        jsvalue assert v28
+
+        ; (((-1) & (-1)) === (-1))
+        jsvalue cons_1 → v29
+        jsvalue neg v29 → v30
+        jsvalue cons_1 → v31
+        jsvalue neg v31 → v32
+        jsvalue band v30 v32 → v33
+        jsvalue cons_1 → v34
+        jsvalue neg v34 → v35
+        jsvalue seq? v33 v35 → v36
+        jsvalue assert v36
+
+        ; --- bor ---
+        ; (((-8) | 3) === (-5))
+        jsvalue cons_8 → v37
+        jsvalue neg v37 → v38
+        jsvalue cons_3 → v39
+        jsvalue bor v38 v39 → v40
+        jsvalue cons_5 → v41
+        jsvalue neg v41 → v42
+        jsvalue seq? v40 v42 → v43
+        jsvalue assert v43
+
+        ; ((5 | 0) === 5)
+        jsvalue cons_5 → v44
+        jsvalue cons_0 → v45
+        jsvalue bor v44 v45 → v46
+        jsvalue cons_5 → v47
+        jsvalue seq? v46 v47 → v48
+        jsvalue assert v48
+
+        ; ((0 | 0) === 0)
+        jsvalue cons_0 → v49
+        jsvalue cons_0 → v50
+        jsvalue bor v49 v50 → v51
+        jsvalue cons_0 → v52
+        jsvalue seq? v51 v52 → v53
+        jsvalue assert v53
+
+        ; --- bxor ---
+        ; ((6 ^ 6) === 0)
+        jsvalue cons_6 → v54
+        jsvalue cons_6 → v55
+        jsvalue bxor v54 v55 → v56
+        jsvalue cons_0 → v57
+        jsvalue seq? v56 v57 → v58
+        jsvalue assert v58
+
+        ; ((6 ^ 0) === 6)
+        jsvalue cons_6 → v59
+        jsvalue cons_0 → v60
+        jsvalue bxor v59 v60 → v61
+        jsvalue cons_6 → v62
+        jsvalue seq? v61 v62 → v63
+        jsvalue assert v63
+
+        ; (((-1) ^ 5) === (-6))
+        jsvalue cons_1 → v64
+        jsvalue neg v64 → v65
+        jsvalue cons_5 → v66
+        jsvalue bxor v65 v66 → v67
+        jsvalue cons_6 → v68
+        jsvalue neg v68 → v69
+        jsvalue seq? v67 v69 → v70
+        jsvalue assert v70
+
+        ; (((-1) ^ (-1)) === 0)
+        jsvalue cons_1 → v71
+        jsvalue neg v71 → v72
+        jsvalue cons_1 → v73
+        jsvalue neg v73 → v74
+        jsvalue bxor v72 v74 → v75
+        jsvalue cons_0 → v76
+        jsvalue seq? v75 v76 → v77
+        jsvalue assert v77
+
+        ; (((12 ^ 10) ^ 10) === 12)   -- xor twice restores the operand
+        jsvalue cons_12 → v78
+        jsvalue cons_10 → v79
+        jsvalue bxor v78 v79 → v80
+        jsvalue cons_10 → v81
+        jsvalue bxor v80 v81 → v82
+        jsvalue cons_12 → v83
+        jsvalue seq? v82 v83 → v84
+        jsvalue assert v84
+
+        ; --- ToInt32 on doubles: truncate toward zero, wrap modulo 2^32 ---
+        ; (((7 / 2) | 0) === 3)   -- 3.5 | 0
+        jsvalue cons_7 → v85
+        jsvalue cons_2 → v86
+        jsvalue div v85 v86 → v87
+        jsvalue cons_0 → v88
+        jsvalue bor v87 v88 → v89
+        jsvalue cons_3 → v90
+        jsvalue seq? v89 v90 → v91
+        jsvalue assert v91
+
+        ; ((((-7) / 2) | 0) === (-3))   -- -3.5 | 0
+        jsvalue cons_7 → v92
+        jsvalue neg v92 → v93
+        jsvalue cons_2 → v94
+        jsvalue div v93 v94 → v95
+        jsvalue cons_0 → v96
+        jsvalue bor v95 v96 → v97
+        jsvalue cons_3 → v98
+        jsvalue neg v98 → v99
+        jsvalue seq? v97 v99 → v100
+        jsvalue assert v100
+
+        ; (((2147483647 + 1) | 0) === ((-2147483647) - 1))   -- 2^31 wraps to -2^31
+        jsvalue cons_2147483647 → v101
+        jsvalue cons_1 → v102
+        jsvalue add v101 v102 → v103
+        jsvalue cons_0 → v104
+        jsvalue bor v103 v104 → v105
+        jsvalue cons_2147483647 → v106
+        jsvalue neg v106 → v107
+        jsvalue cons_1 → v108
+        jsvalue sub v107 v108 → v109
+        jsvalue seq? v105 v109 → v110
+        jsvalue assert v110
+
+        ; (((65536 * 65536) | 0) === 0)   -- 2^32 wraps to 0
+        jsvalue cons_65536 → v111
+        jsvalue cons_65536 → v112
+        jsvalue mul v111 v112 → v113
+        jsvalue cons_0 → v114
+        jsvalue bor v113 v114 → v115
+        jsvalue cons_0 → v116
+        jsvalue seq? v115 v116 → v117
+        jsvalue assert v117
+
+        ; ((((65536 * 65536) + 5) | 0) === 5)
+        jsvalue cons_65536 → v118
+        jsvalue cons_65536 → v119
+        jsvalue mul v118 v119 → v120
+        jsvalue cons_5 → v121
+        jsvalue add v120 v121 → v122
+        jsvalue cons_0 → v123
+        jsvalue bor v122 v123 → v124
+        jsvalue cons_5 → v125
+        jsvalue seq? v124 v125 → v126
+        jsvalue assert v126
+
+        ; --- coercions ---
+        ; ((true | 0) === 1)
+        jsvalue cons_true → v127
+        jsvalue cons_0 → v128
+        jsvalue bor v127 v128 → v129
+        jsvalue cons_1 → v130
+        jsvalue seq? v129 v130 → v131
+        jsvalue assert v131
+
+        ; ((true & true) === 1)
+        jsvalue cons_true → v132
+        jsvalue cons_true → v133
+        jsvalue band v132 v133 → v134
+        jsvalue cons_1 → v135
+        jsvalue seq? v134 v135 → v136
+        jsvalue assert v136
+
+        ; ((false ^ true) === 1)
+        jsvalue cons_false → v137
+        jsvalue cons_true → v138
+        jsvalue bxor v137 v138 → v139
+        jsvalue cons_1 → v140
+        jsvalue seq? v139 v140 → v141
+        jsvalue assert v141
+
+        ; (("12" & 10) === 8)   -- string operand
+        jsvalue cons_str_0 → v142
+        jsvalue cons_10 → v143
+        jsvalue band v142 v143 → v144
+        jsvalue cons_8 → v145
+        jsvalue seq? v144 v145 → v146
+        jsvalue assert v146
+
+        ; ((undefined | 0) === 0)   -- undefined | 0
+        jsvalue cons_undef → v147
+        jsvalue cons_0 → v148
+        jsvalue bor v147 v148 → v149
+        jsvalue cons_0 → v150
+        jsvalue seq? v149 v150 → v151
+        jsvalue assert v151
+
+        ; --- identities ---
+        ; (((5 & 3) | (5 ^ 3)) === 7)   -- (a & b) | (a ^ b) == a | b
+        jsvalue cons_5 → v152
+        jsvalue cons_3 → v153
+        jsvalue band v152 v153 → v154
+        jsvalue cons_5 → v155
+        jsvalue cons_3 → v156
+        jsvalue bxor v155 v156 → v157
+        jsvalue bor v154 v157 → v158
+        jsvalue cons_7 → v159
+        jsvalue seq? v158 v159 → v160
+        jsvalue assert v160
+    )
+)

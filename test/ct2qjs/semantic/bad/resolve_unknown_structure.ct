@@ -1,0 +1,12 @@
+; expect-error: unresolved instruction: nosuch::run
+; An instruction names a structure that is not defined anywhere
+; (prelude, builtins or this file).
+
+structure main
+(
+    run = λ
+    (
+        nosuch run → ref
+        f__j call ref → r
+    )
+)

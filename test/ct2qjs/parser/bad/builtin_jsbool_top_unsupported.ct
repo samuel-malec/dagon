@@ -1,0 +1,8 @@
+structure main
+(
+    run = λ
+    (
+        jsbool top → t
+        jsbool drop t
+    )
+)

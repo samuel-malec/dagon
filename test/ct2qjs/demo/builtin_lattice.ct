@@ -1,0 +1,53 @@
+; bot is `undefined`: the identity of join, and what opt yields for a false condition
+structure main
+(
+    run = λ
+    (
+        jsvalue bot → b0
+        jsvalue undef? b0 → r0
+        jsvalue assert r0
+
+        ; join bot x == x
+        jsvalue bot → b1
+        jsvalue cons_7 → x1
+        jsvalue join b1 x1 → j1
+        jsvalue cons_7 → e1
+        jsvalue seq? j1 e1 → r1
+        jsvalue assert r1
+
+        ; join x bot == x
+        jsvalue cons_7 → x2
+        jsvalue bot → b2
+        jsvalue join x2 b2 → j2
+        jsvalue cons_7 → e2
+        jsvalue seq? j2 e2 → r2
+        jsvalue assert r2
+
+        ; opt true x == x
+        jsvalue cons_true → c3
+        jsvalue cons_7 → x3
+        jsvalue opt c3 x3 → o3
+        jsvalue cons_7 → e3
+        jsvalue seq? o3 e3 → r3
+        jsvalue assert r3
+
+        ; opt false x == bot
+        jsvalue cons_false → c4
+        jsvalue cons_7 → x4
+        jsvalue opt c4 x4 → o4
+        jsvalue undef? o4 → r4
+        jsvalue assert r4
+
+        ; the two alternatives of a branch merge back into one value
+        jsvalue cons_false → c5
+        jsvalue cons_1 → x5
+        jsvalue opt c5 x5 → o5
+        jsvalue cons_true → c6
+        jsvalue cons_2 → x6
+        jsvalue opt c6 x6 → o6
+        jsvalue join o5 o6 → j5
+        jsvalue cons_2 → e5
+        jsvalue seq? j5 e5 → r5
+        jsvalue assert r5
+    )
+)

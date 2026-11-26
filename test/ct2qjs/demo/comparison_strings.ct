@@ -1,0 +1,259 @@
+; Comparison operators on strings, and on strings mixed with other types.
+; Strings compare by content (lexicographically, not numerically), two
+; separate string-pool entries with equal content are the same string, and
+; a string next to a number is converted to a number first.
+
+string "a"
+string "b"
+string "apple"
+string "banana"
+string "abc"
+string "abd"
+string "ab"
+string ""
+string "10"
+string "9"
+string "2"
+string "A"
+string "1"
+string "0"
+string "same"
+string "same"
+
+structure main
+(
+    run = λ
+    (
+        ; --- lexicographic order ---
+        ; ("a" < "b")
+        jsvalue cons_str_0 → v1
+        jsvalue cons_str_1 → v2
+        jsvalue lt? v1 v2 → v3
+        jsvalue assert v3
+
+        ; !("b" < "a")
+        jsvalue cons_str_1 → v4
+        jsvalue cons_str_0 → v5
+        jsvalue lt? v4 v5 → v6
+        jsvalue not v6 → v7
+        jsvalue assert v7
+
+        ; ("b" > "a")
+        jsvalue cons_str_1 → v8
+        jsvalue cons_str_0 → v9
+        jsvalue gt? v8 v9 → v10
+        jsvalue assert v10
+
+        ; ("apple" < "banana")
+        jsvalue cons_str_2 → v11
+        jsvalue cons_str_3 → v12
+        jsvalue lt? v11 v12 → v13
+        jsvalue assert v13
+
+        ; ("abc" < "abd")
+        jsvalue cons_str_4 → v14
+        jsvalue cons_str_5 → v15
+        jsvalue lt? v14 v15 → v16
+        jsvalue assert v16
+
+        ; ("a" < "ab")   -- a prefix sorts before the longer string
+        jsvalue cons_str_0 → v17
+        jsvalue cons_str_6 → v18
+        jsvalue lt? v17 v18 → v19
+        jsvalue assert v19
+
+        ; ("" < "a")
+        jsvalue cons_str_7 → v20
+        jsvalue cons_str_0 → v21
+        jsvalue lt? v20 v21 → v22
+        jsvalue assert v22
+
+        ; !("a" < "a")
+        jsvalue cons_str_0 → v23
+        jsvalue cons_str_0 → v24
+        jsvalue lt? v23 v24 → v25
+        jsvalue not v25 → v26
+        jsvalue assert v26
+
+        ; ("a" <= "a")
+        jsvalue cons_str_0 → v27
+        jsvalue cons_str_0 → v28
+        jsvalue le? v27 v28 → v29
+        jsvalue assert v29
+
+        ; ("a" >= "a")
+        jsvalue cons_str_0 → v30
+        jsvalue cons_str_0 → v31
+        jsvalue ge? v30 v31 → v32
+        jsvalue assert v32
+
+        ; ("ab" <= "abc")
+        jsvalue cons_str_6 → v33
+        jsvalue cons_str_4 → v34
+        jsvalue le? v33 v34 → v35
+        jsvalue assert v35
+
+        ; ("abd" >= "abc")
+        jsvalue cons_str_5 → v36
+        jsvalue cons_str_4 → v37
+        jsvalue ge? v36 v37 → v38
+        jsvalue assert v38
+
+        ; --- string order is not numeric order, number order is ---
+        ; ("10" < "9")   -- "10" < "9"
+        jsvalue cons_str_8 → v39
+        jsvalue cons_str_9 → v40
+        jsvalue lt? v39 v40 → v41
+        jsvalue assert v41
+
+        ; !(10 < 9)
+        jsvalue cons_10 → v42
+        jsvalue cons_9 → v43
+        jsvalue lt? v42 v43 → v44
+        jsvalue not v44 → v45
+        jsvalue assert v45
+
+        ; !("10" < 9)   -- mixed: the string becomes a number
+        jsvalue cons_str_8 → v46
+        jsvalue cons_9 → v47
+        jsvalue lt? v46 v47 → v48
+        jsvalue not v48 → v49
+        jsvalue assert v49
+
+        ; ("10" > 9)
+        jsvalue cons_str_8 → v50
+        jsvalue cons_9 → v51
+        jsvalue gt? v50 v51 → v52
+        jsvalue assert v52
+
+        ; ("2" > 1)
+        jsvalue cons_str_10 → v53
+        jsvalue cons_1 → v54
+        jsvalue gt? v53 v54 → v55
+        jsvalue assert v55
+
+        ; --- equality ---
+        ; ("abc" === "abc")
+        jsvalue cons_str_4 → v56
+        jsvalue cons_str_4 → v57
+        jsvalue seq? v56 v57 → v58
+        jsvalue assert v58
+
+        ; ("abc" == "abc")
+        jsvalue cons_str_4 → v59
+        jsvalue cons_str_4 → v60
+        jsvalue eq? v59 v60 → v61
+        jsvalue assert v61
+
+        ; ("abc" !== "abd")
+        jsvalue cons_str_4 → v62
+        jsvalue cons_str_5 → v63
+        jsvalue sne? v62 v63 → v64
+        jsvalue assert v64
+
+        ; ("abc" != "abd")
+        jsvalue cons_str_4 → v65
+        jsvalue cons_str_5 → v66
+        jsvalue ne? v65 v66 → v67
+        jsvalue assert v67
+
+        ; !("a" === "ab")
+        jsvalue cons_str_0 → v68
+        jsvalue cons_str_6 → v69
+        jsvalue seq? v68 v69 → v70
+        jsvalue not v70 → v71
+        jsvalue assert v71
+
+        ; !("a" == "A")   -- case sensitive
+        jsvalue cons_str_0 → v72
+        jsvalue cons_str_11 → v73
+        jsvalue eq? v72 v73 → v74
+        jsvalue not v74 → v75
+        jsvalue assert v75
+
+        ; ("1" == 1)
+        jsvalue cons_str_12 → v76
+        jsvalue cons_1 → v77
+        jsvalue eq? v76 v77 → v78
+        jsvalue assert v78
+
+        ; ("1" != 2)
+        jsvalue cons_str_12 → v79
+        jsvalue cons_2 → v80
+        jsvalue ne? v79 v80 → v81
+        jsvalue assert v81
+
+        ; !("1" === 1)
+        jsvalue cons_str_12 → v82
+        jsvalue cons_1 → v83
+        jsvalue seq? v82 v83 → v84
+        jsvalue not v84 → v85
+        jsvalue assert v85
+
+        ; ("1" !== 1)
+        jsvalue cons_str_12 → v86
+        jsvalue cons_1 → v87
+        jsvalue sne? v86 v87 → v88
+        jsvalue assert v88
+
+        ; ("" == 0)   -- "" converts to 0
+        jsvalue cons_str_7 → v89
+        jsvalue cons_0 → v90
+        jsvalue eq? v89 v90 → v91
+        jsvalue assert v91
+
+        ; !("" === 0)
+        jsvalue cons_str_7 → v92
+        jsvalue cons_0 → v93
+        jsvalue seq? v92 v93 → v94
+        jsvalue not v94 → v95
+        jsvalue assert v95
+
+        ; ("0" == false)   -- "0" converts to 0
+        jsvalue cons_str_13 → v96
+        jsvalue cons_false → v97
+        jsvalue eq? v96 v97 → v98
+        jsvalue assert v98
+
+        ; !("0" === false)
+        jsvalue cons_str_13 → v99
+        jsvalue cons_false → v100
+        jsvalue seq? v99 v100 → v101
+        jsvalue not v101 → v102
+        jsvalue assert v102
+
+        ; !("" == undefined)
+        jsvalue cons_str_7 → v103
+        jsvalue cons_undef → v104
+        jsvalue eq? v103 v104 → v105
+        jsvalue not v105 → v106
+        jsvalue assert v106
+
+        ; !("a" < 1)   -- "a" converts to NaN
+        jsvalue cons_str_0 → v107
+        jsvalue cons_1 → v108
+        jsvalue lt? v107 v108 → v109
+        jsvalue not v109 → v110
+        jsvalue assert v110
+
+        ; !("a" > 1)
+        jsvalue cons_str_0 → v111
+        jsvalue cons_1 → v112
+        jsvalue gt? v111 v112 → v113
+        jsvalue not v113 → v114
+        jsvalue assert v114
+
+        ; !("a" == 0)
+        jsvalue cons_str_0 → v115
+        jsvalue cons_0 → v116
+        jsvalue eq? v115 v116 → v117
+        jsvalue not v117 → v118
+        jsvalue assert v118
+
+        ; --- two pool entries with the same content are the same string ---
+        jsvalue cons_str_14 → p
+        jsvalue cons_str_15 → q
+        jsvalue seq? p q → r
+        jsvalue assert r
+    )
+)

@@ -1,0 +1,394 @@
+; The nullary constant constructors: cons_true, cons_false, cons_undef, the
+; numeric literal range (0 up to INT32_MAX, the largest ct2qjs accepts) and
+; string-pool entries (empty, with spaces/punctuation, several at once).
+; Also the lattice-style 'join' and 'opt' applied directly to jsvalues.
+
+string ""
+string "hello, world!"
+string "hello,world!"
+string "x"
+string "y"
+string "0"
+string "a"
+string "s"
+
+structure main
+(
+    run = λ
+    (
+        ; --- booleans ---
+        ; (true === true)
+        jsvalue cons_true → v1
+        jsvalue cons_true → v2
+        jsvalue seq? v1 v2 → v3
+        jsvalue assert v3
+
+        ; (false === false)
+        jsvalue cons_false → v4
+        jsvalue cons_false → v5
+        jsvalue seq? v4 v5 → v6
+        jsvalue assert v6
+
+        ; !(true === false)
+        jsvalue cons_true → v7
+        jsvalue cons_false → v8
+        jsvalue seq? v7 v8 → v9
+        jsvalue not v9 → v10
+        jsvalue assert v10
+
+        ; (true !== false)
+        jsvalue cons_true → v11
+        jsvalue cons_false → v12
+        jsvalue sne? v11 v12 → v13
+        jsvalue assert v13
+
+        ; ((!false) === true)
+        jsvalue cons_false → v14
+        jsvalue not v14 → v15
+        jsvalue cons_true → v16
+        jsvalue seq? v15 v16 → v17
+        jsvalue assert v17
+
+        ; ((!true) === false)
+        jsvalue cons_true → v18
+        jsvalue not v18 → v19
+        jsvalue cons_false → v20
+        jsvalue seq? v19 v20 → v21
+        jsvalue assert v21
+
+        jsvalue cons_true → t
+        jsvalue assert t
+
+        ; --- undefined ---
+        ; (undefined === undefined)
+        jsvalue cons_undef → v22
+        jsvalue cons_undef → v23
+        jsvalue seq? v22 v23 → v24
+        jsvalue assert v24
+
+        ; !(undefined === 0)
+        jsvalue cons_undef → v25
+        jsvalue cons_0 → v26
+        jsvalue seq? v25 v26 → v27
+        jsvalue not v27 → v28
+        jsvalue assert v28
+
+        ; !(undefined === false)
+        jsvalue cons_undef → v29
+        jsvalue cons_false → v30
+        jsvalue seq? v29 v30 → v31
+        jsvalue not v31 → v32
+        jsvalue assert v32
+
+        ; !(undefined === "")
+        jsvalue cons_undef → v33
+        jsvalue cons_str_0 → v34
+        jsvalue seq? v33 v34 → v35
+        jsvalue not v35 → v36
+        jsvalue assert v36
+
+        ; ((!undefined) === true)   -- undefined is falsy
+        jsvalue cons_undef → v37
+        jsvalue not v37 → v38
+        jsvalue cons_true → v39
+        jsvalue seq? v38 v39 → v40
+        jsvalue assert v40
+
+        ; --- numeric literals ---
+        ; (0 === 0)
+        jsvalue cons_0 → v41
+        jsvalue cons_0 → v42
+        jsvalue seq? v41 v42 → v43
+        jsvalue assert v43
+
+        ; (2147483647 === 2147483647)
+        jsvalue cons_2147483647 → v44
+        jsvalue cons_2147483647 → v45
+        jsvalue seq? v44 v45 → v46
+        jsvalue assert v46
+
+        ; (2147483646 === (2147483647 - 1))
+        jsvalue cons_2147483646 → v47
+        jsvalue cons_2147483647 → v48
+        jsvalue cons_1 → v49
+        jsvalue sub v48 v49 → v50
+        jsvalue seq? v47 v50 → v51
+        jsvalue assert v51
+
+        ; (2147483647 > 2147483646)
+        jsvalue cons_2147483647 → v52
+        jsvalue cons_2147483646 → v53
+        jsvalue gt? v52 v53 → v54
+        jsvalue assert v54
+
+        ; (0 < 1)
+        jsvalue cons_0 → v55
+        jsvalue cons_1 → v56
+        jsvalue lt? v55 v56 → v57
+        jsvalue assert v57
+
+        ; ((1000000 + 1000000) === 2000000)
+        jsvalue cons_1000000 → v58
+        jsvalue cons_1000000 → v59
+        jsvalue add v58 v59 → v60
+        jsvalue cons_2000000 → v61
+        jsvalue seq? v60 v61 → v62
+        jsvalue assert v62
+
+        ; ((7 + (-7)) === 0)
+        jsvalue cons_7 → v63
+        jsvalue cons_7 → v64
+        jsvalue neg v64 → v65
+        jsvalue add v63 v65 → v66
+        jsvalue cons_0 → v67
+        jsvalue seq? v66 v67 → v68
+        jsvalue assert v68
+
+        ; --- string pool ---
+        ; ("" === "")
+        jsvalue cons_str_0 → v69
+        jsvalue cons_str_0 → v70
+        jsvalue seq? v69 v70 → v71
+        jsvalue assert v71
+
+        ; ("hello, world!" === "hello, world!")   -- spaces and punctuation survive
+        jsvalue cons_str_1 → v72
+        jsvalue cons_str_1 → v73
+        jsvalue seq? v72 v73 → v74
+        jsvalue assert v74
+
+        ; !("hello, world!" === "hello,world!")
+        jsvalue cons_str_1 → v75
+        jsvalue cons_str_2 → v76
+        jsvalue seq? v75 v76 → v77
+        jsvalue not v77 → v78
+        jsvalue assert v78
+
+        ; (("" + "") === "")
+        jsvalue cons_str_0 → v79
+        jsvalue cons_str_0 → v80
+        jsvalue add v79 v80 → v81
+        jsvalue cons_str_0 → v82
+        jsvalue seq? v81 v82 → v83
+        jsvalue assert v83
+
+        ; ("x" === "x")
+        jsvalue cons_str_3 → v84
+        jsvalue cons_str_3 → v85
+        jsvalue seq? v84 v85 → v86
+        jsvalue assert v86
+
+        ; !("x" === "y")
+        jsvalue cons_str_3 → v87
+        jsvalue cons_str_4 → v88
+        jsvalue seq? v87 v88 → v89
+        jsvalue not v89 → v90
+        jsvalue assert v90
+
+        ; ("0" === "0")
+        jsvalue cons_str_5 → v91
+        jsvalue cons_str_5 → v92
+        jsvalue seq? v91 v92 → v93
+        jsvalue assert v93
+
+        ; !("0" === 0)   -- a numeric-looking string is still a string
+        jsvalue cons_str_5 → v94
+        jsvalue cons_0 → v95
+        jsvalue seq? v94 v95 → v96
+        jsvalue not v96 → v97
+        jsvalue assert v97
+
+        ; --- join: the first defined value wins, even if falsy ---
+        ; join undefined 5
+        jsvalue cons_undef → v98
+        jsvalue cons_5 → v99
+        jsvalue join v98 v99 → v100
+        jsvalue cons_5 → v101
+        jsvalue seq? v100 v101 → v102
+        jsvalue assert v102
+
+        ; join 7 undefined
+        jsvalue cons_7 → v103
+        jsvalue cons_undef → v104
+        jsvalue join v103 v104 → v105
+        jsvalue cons_7 → v106
+        jsvalue seq? v105 v106 → v107
+        jsvalue assert v107
+
+        ; join 7 8
+        jsvalue cons_7 → v108
+        jsvalue cons_8 → v109
+        jsvalue join v108 v109 → v110
+        jsvalue cons_7 → v111
+        jsvalue seq? v110 v111 → v112
+        jsvalue assert v112
+
+        ; join 0 5: 0 is defined
+        jsvalue cons_0 → v113
+        jsvalue cons_5 → v114
+        jsvalue join v113 v114 → v115
+        jsvalue cons_0 → v116
+        jsvalue seq? v115 v116 → v117
+        jsvalue assert v117
+
+        ; join false 5
+        jsvalue cons_false → v118
+        jsvalue cons_5 → v119
+        jsvalue join v118 v119 → v120
+        jsvalue cons_false → v121
+        jsvalue seq? v120 v121 → v122
+        jsvalue assert v122
+
+        ; join "" 5
+        jsvalue cons_str_0 → v123
+        jsvalue cons_5 → v124
+        jsvalue join v123 v124 → v125
+        jsvalue cons_str_0 → v126
+        jsvalue seq? v125 v126 → v127
+        jsvalue assert v127
+
+        ; join undefined undefined stays undefined
+        jsvalue cons_undef → v128
+        jsvalue cons_undef → v129
+        jsvalue join v128 v129 → v130
+        jsvalue cons_undef → v131
+        jsvalue seq? v130 v131 → v132
+        jsvalue assert v132
+
+        ; --- opt: the value if the condition holds, otherwise undefined ---
+        ; opt true 5
+        jsvalue cons_true → v133
+        jsvalue cons_5 → v134
+        jsvalue opt v133 v134 → v135
+        jsvalue cons_5 → v136
+        jsvalue seq? v135 v136 → v137
+        jsvalue assert v137
+
+        ; opt false 5
+        jsvalue cons_false → v138
+        jsvalue cons_5 → v139
+        jsvalue opt v138 v139 → v140
+        jsvalue cons_undef → v141
+        jsvalue seq? v140 v141 → v142
+        jsvalue assert v142
+
+        ; opt 1 0: result 0 is a defined value
+        jsvalue cons_1 → v143
+        jsvalue cons_0 → v144
+        jsvalue opt v143 v144 → v145
+        jsvalue cons_0 → v146
+        jsvalue seq? v145 v146 → v147
+        jsvalue assert v147
+
+        ; opt 0 5: 0 is falsy
+        jsvalue cons_0 → v148
+        jsvalue cons_5 → v149
+        jsvalue opt v148 v149 → v150
+        jsvalue cons_undef → v151
+        jsvalue seq? v150 v151 → v152
+        jsvalue assert v152
+
+        ; opt "a" 6
+        jsvalue cons_str_6 → v153
+        jsvalue cons_6 → v154
+        jsvalue opt v153 v154 → v155
+        jsvalue cons_6 → v156
+        jsvalue seq? v155 v156 → v157
+        jsvalue assert v157
+
+        ; opt "" 6
+        jsvalue cons_str_0 → v158
+        jsvalue cons_6 → v159
+        jsvalue opt v158 v159 → v160
+        jsvalue cons_undef → v161
+        jsvalue seq? v160 v161 → v162
+        jsvalue assert v162
+
+        ; opt undefined 6
+        jsvalue cons_undef → v163
+        jsvalue cons_6 → v164
+        jsvalue opt v163 v164 → v165
+        jsvalue cons_undef → v166
+        jsvalue seq? v165 v166 → v167
+        jsvalue assert v167
+
+        ; --- select(c, a, b) = join(opt(c, a), opt(!c, b)) ---
+        ; select(true, 10, 20) === 10
+        jsvalue cons_true → v168
+        jsvalue dup v168 → v169 v170
+        jsvalue not v170 → v171
+        jsvalue cons_10 → v172
+        jsvalue cons_20 → v173
+        jsvalue opt v169 v172 → v174
+        jsvalue opt v171 v173 → v175
+        jsvalue join v174 v175 → v176
+        jsvalue cons_10 → v177
+        jsvalue seq? v176 v177 → v178
+        jsvalue assert v178
+
+        ; select(false, 10, 20) === 20
+        jsvalue cons_false → v179
+        jsvalue dup v179 → v180 v181
+        jsvalue not v181 → v182
+        jsvalue cons_10 → v183
+        jsvalue cons_20 → v184
+        jsvalue opt v180 v183 → v185
+        jsvalue opt v182 v184 → v186
+        jsvalue join v185 v186 → v187
+        jsvalue cons_20 → v188
+        jsvalue seq? v187 v188 → v189
+        jsvalue assert v189
+
+        ; select(3, 10, 20) === 10
+        jsvalue cons_3 → v190
+        jsvalue dup v190 → v191 v192
+        jsvalue not v192 → v193
+        jsvalue cons_10 → v194
+        jsvalue cons_20 → v195
+        jsvalue opt v191 v194 → v196
+        jsvalue opt v193 v195 → v197
+        jsvalue join v196 v197 → v198
+        jsvalue cons_10 → v199
+        jsvalue seq? v198 v199 → v200
+        jsvalue assert v200
+
+        ; select(0, 10, 20) === 20
+        jsvalue cons_0 → v201
+        jsvalue dup v201 → v202 v203
+        jsvalue not v203 → v204
+        jsvalue cons_10 → v205
+        jsvalue cons_20 → v206
+        jsvalue opt v202 v205 → v207
+        jsvalue opt v204 v206 → v208
+        jsvalue join v207 v208 → v209
+        jsvalue cons_20 → v210
+        jsvalue seq? v209 v210 → v211
+        jsvalue assert v211
+
+        ; select("", 10, 20) === 20
+        jsvalue cons_str_0 → v212
+        jsvalue dup v212 → v213 v214
+        jsvalue not v214 → v215
+        jsvalue cons_10 → v216
+        jsvalue cons_20 → v217
+        jsvalue opt v213 v216 → v218
+        jsvalue opt v215 v217 → v219
+        jsvalue join v218 v219 → v220
+        jsvalue cons_20 → v221
+        jsvalue seq? v220 v221 → v222
+        jsvalue assert v222
+
+        ; select("s", 10, 20) === 10
+        jsvalue cons_str_7 → v223
+        jsvalue dup v223 → v224 v225
+        jsvalue not v225 → v226
+        jsvalue cons_10 → v227
+        jsvalue cons_20 → v228
+        jsvalue opt v224 v227 → v229
+        jsvalue opt v226 v228 → v230
+        jsvalue join v229 v230 → v231
+        jsvalue cons_10 → v232
+        jsvalue seq? v231 v232 → v233
+        jsvalue assert v233
+    )
+)

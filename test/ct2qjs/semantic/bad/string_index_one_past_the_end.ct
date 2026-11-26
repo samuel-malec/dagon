@@ -1,0 +1,14 @@
+; expect-error: invalid string-pool index
+; With one declared string the only valid index is 0; index 1 is the
+; first one out of range (parser/bad/invalid_string_pool_index.ct uses 5).
+
+string "only"
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_str_1 → a
+        jsvalue drop a
+    )
+)

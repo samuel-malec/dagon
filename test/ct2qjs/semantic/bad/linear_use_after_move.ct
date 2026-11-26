@@ -1,0 +1,14 @@
+; expect-error: slot alloc underflow for name: a
+; Values are linear: 'move a' consumes a, so reading it a second time
+; is an error (the fix is an explicit dup before the first use).
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue move a → b
+        jsvalue move a → c
+        jsvalue assert b
+    )
+)

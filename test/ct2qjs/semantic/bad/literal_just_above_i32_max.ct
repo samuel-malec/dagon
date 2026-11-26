@@ -1,0 +1,12 @@
+; expect-error: numeric literal is out of range for the current i32-only encoding
+; Literals are encoded as 32-bit signed integers. 2147483647 is the
+; largest accepted value (see arithmetic_i32_range.ct); 2147483648 is one over.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_2147483648 → a
+        jsvalue drop a
+    )
+)

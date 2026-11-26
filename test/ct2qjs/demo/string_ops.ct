@@ -1,0 +1,365 @@
+; String values: concatenation with add (including implicit conversion of the
+; other operand), length, indexing, and strings built at runtime used as
+; equal to a pool literal. The comparison operators on strings are in
+; comparison_strings.ct.
+
+string "foo"
+string "bar"
+string "foobar"
+string "a"
+string ""
+string "b"
+string "c"
+string "abc"
+string "1"
+string "11"
+string "hello, "
+string "world"
+string "hello, world"
+string "a1"
+string "1a"
+string "3"
+string "33"
+string "123"
+string "5"
+string "x"
+string "xtrue"
+string "xfalse"
+string "xundefined"
+string "x-5"
+string "a3.5"
+string "n="
+string "n=NaN"
+string "hello"
+string "length"
+string "hello, world!"
+string "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+string "ab"
+string "y"
+string "xy"
+string "yx"
+
+structure main
+(
+    run = λ
+    (
+        ; --- concatenation ---
+        ; (("foo" + "bar") === "foobar")
+        jsvalue cons_str_0 → v1
+        jsvalue cons_str_1 → v2
+        jsvalue add v1 v2 → v3
+        jsvalue cons_str_2 → v4
+        jsvalue seq? v3 v4 → v5
+        jsvalue assert v5
+
+        ; (("a" + "") === "a")
+        jsvalue cons_str_3 → v6
+        jsvalue cons_str_4 → v7
+        jsvalue add v6 v7 → v8
+        jsvalue cons_str_3 → v9
+        jsvalue seq? v8 v9 → v10
+        jsvalue assert v10
+
+        ; (("" + "a") === "a")
+        jsvalue cons_str_4 → v11
+        jsvalue cons_str_3 → v12
+        jsvalue add v11 v12 → v13
+        jsvalue cons_str_3 → v14
+        jsvalue seq? v13 v14 → v15
+        jsvalue assert v15
+
+        ; (("" + "") === "")
+        jsvalue cons_str_4 → v16
+        jsvalue cons_str_4 → v17
+        jsvalue add v16 v17 → v18
+        jsvalue cons_str_4 → v19
+        jsvalue seq? v18 v19 → v20
+        jsvalue assert v20
+
+        ; ((("a" + "b") + "c") === "abc")
+        jsvalue cons_str_3 → v21
+        jsvalue cons_str_5 → v22
+        jsvalue add v21 v22 → v23
+        jsvalue cons_str_6 → v24
+        jsvalue add v23 v24 → v25
+        jsvalue cons_str_7 → v26
+        jsvalue seq? v25 v26 → v27
+        jsvalue assert v27
+
+        ; (("a" + ("b" + "c")) === "abc")
+        jsvalue cons_str_3 → v28
+        jsvalue cons_str_5 → v29
+        jsvalue cons_str_6 → v30
+        jsvalue add v29 v30 → v31
+        jsvalue add v28 v31 → v32
+        jsvalue cons_str_7 → v33
+        jsvalue seq? v32 v33 → v34
+        jsvalue assert v34
+
+        ; (("1" + "1") === "11")   -- "1" + "1" is concatenation, not 2
+        jsvalue cons_str_8 → v35
+        jsvalue cons_str_8 → v36
+        jsvalue add v35 v36 → v37
+        jsvalue cons_str_9 → v38
+        jsvalue seq? v37 v38 → v39
+        jsvalue assert v39
+
+        ; (("hello, " + "world") === "hello, world")
+        jsvalue cons_str_10 → v40
+        jsvalue cons_str_11 → v41
+        jsvalue add v40 v41 → v42
+        jsvalue cons_str_12 → v43
+        jsvalue seq? v42 v43 → v44
+        jsvalue assert v44
+
+        ; --- the other operand is converted to a string ---
+        ; (("a" + 1) === "a1")
+        jsvalue cons_str_3 → v45
+        jsvalue cons_1 → v46
+        jsvalue add v45 v46 → v47
+        jsvalue cons_str_13 → v48
+        jsvalue seq? v47 v48 → v49
+        jsvalue assert v49
+
+        ; ((1 + "a") === "1a")
+        jsvalue cons_1 → v50
+        jsvalue cons_str_3 → v51
+        jsvalue add v50 v51 → v52
+        jsvalue cons_str_14 → v53
+        jsvalue seq? v52 v53 → v54
+        jsvalue assert v54
+
+        ; (((1 + 2) + "3") === "33")   -- (1 + 2) + "3"
+        jsvalue cons_1 → v55
+        jsvalue cons_2 → v56
+        jsvalue add v55 v56 → v57
+        jsvalue cons_str_15 → v58
+        jsvalue add v57 v58 → v59
+        jsvalue cons_str_16 → v60
+        jsvalue seq? v59 v60 → v61
+        jsvalue assert v61
+
+        ; ((("1" + 2) + 3) === "123")   -- ("1" + 2) + 3
+        jsvalue cons_str_8 → v62
+        jsvalue cons_2 → v63
+        jsvalue add v62 v63 → v64
+        jsvalue cons_3 → v65
+        jsvalue add v64 v65 → v66
+        jsvalue cons_str_17 → v67
+        jsvalue seq? v66 v67 → v68
+        jsvalue assert v68
+
+        ; (("" + 5) === "5")
+        jsvalue cons_str_4 → v69
+        jsvalue cons_5 → v70
+        jsvalue add v69 v70 → v71
+        jsvalue cons_str_18 → v72
+        jsvalue seq? v71 v72 → v73
+        jsvalue assert v73
+
+        ; ((5 + "") === "5")
+        jsvalue cons_5 → v74
+        jsvalue cons_str_4 → v75
+        jsvalue add v74 v75 → v76
+        jsvalue cons_str_18 → v77
+        jsvalue seq? v76 v77 → v78
+        jsvalue assert v78
+
+        ; (("x" + true) === "xtrue")
+        jsvalue cons_str_19 → v79
+        jsvalue cons_true → v80
+        jsvalue add v79 v80 → v81
+        jsvalue cons_str_20 → v82
+        jsvalue seq? v81 v82 → v83
+        jsvalue assert v83
+
+        ; (("x" + false) === "xfalse")
+        jsvalue cons_str_19 → v84
+        jsvalue cons_false → v85
+        jsvalue add v84 v85 → v86
+        jsvalue cons_str_21 → v87
+        jsvalue seq? v86 v87 → v88
+        jsvalue assert v88
+
+        ; (("x" + undefined) === "xundefined")
+        jsvalue cons_str_19 → v89
+        jsvalue cons_undef → v90
+        jsvalue add v89 v90 → v91
+        jsvalue cons_str_22 → v92
+        jsvalue seq? v91 v92 → v93
+        jsvalue assert v93
+
+        ; (("x" + (-5)) === "x-5")
+        jsvalue cons_str_19 → v94
+        jsvalue cons_5 → v95
+        jsvalue neg v95 → v96
+        jsvalue add v94 v96 → v97
+        jsvalue cons_str_23 → v98
+        jsvalue seq? v97 v98 → v99
+        jsvalue assert v99
+
+        ; (("a" + (7 / 2)) === "a3.5")
+        jsvalue cons_str_3 → v100
+        jsvalue cons_7 → v101
+        jsvalue cons_2 → v102
+        jsvalue div v101 v102 → v103
+        jsvalue add v100 v103 → v104
+        jsvalue cons_str_24 → v105
+        jsvalue seq? v104 v105 → v106
+        jsvalue assert v106
+
+        ; (("n=" + (0 / 0)) === "n=NaN")
+        jsvalue cons_str_25 → v107
+        jsvalue cons_0 → v108
+        jsvalue cons_0 → v109
+        jsvalue div v108 v109 → v110
+        jsvalue add v107 v110 → v111
+        jsvalue cons_str_26 → v112
+        jsvalue seq? v111 v112 → v113
+        jsvalue assert v113
+
+        ; --- but without a string operand add stays numeric ---
+        ; ((1 + 1) === 2)
+        jsvalue cons_1 → v114
+        jsvalue cons_1 → v115
+        jsvalue add v114 v115 → v116
+        jsvalue cons_2 → v117
+        jsvalue seq? v116 v117 → v118
+        jsvalue assert v118
+
+        ; ((true + true) === 2)
+        jsvalue cons_true → v119
+        jsvalue cons_true → v120
+        jsvalue add v119 v120 → v121
+        jsvalue cons_2 → v122
+        jsvalue seq? v121 v122 → v123
+        jsvalue assert v123
+
+        ; ((true + 1) === 2)
+        jsvalue cons_true → v124
+        jsvalue cons_1 → v125
+        jsvalue add v124 v125 → v126
+        jsvalue cons_2 → v127
+        jsvalue seq? v126 v127 → v128
+        jsvalue assert v128
+
+        ; ((undefined + 1) !== (undefined + 1))   -- undefined + 1 is NaN
+        jsvalue cons_undef → v129
+        jsvalue cons_1 → v130
+        jsvalue add v129 v130 → v131
+        jsvalue cons_undef → v132
+        jsvalue cons_1 → v133
+        jsvalue add v132 v133 → v134
+        jsvalue sne? v131 v134 → v135
+        jsvalue assert v135
+
+        ; --- length ---
+        jsvalue cons_str_27 → v136
+        jsvalue cons_str_28 → v137
+        jsvalue get v136 v137 → v138
+        ; "hello".length === 5
+        jsvalue cons_5 → v139
+        jsvalue seq? v138 v139 → v140
+        jsvalue assert v140
+        jsvalue cons_str_4 → v141
+        jsvalue cons_str_28 → v142
+        jsvalue get v141 v142 → v143
+        ; "".length === 0
+        jsvalue cons_0 → v144
+        jsvalue seq? v143 v144 → v145
+        jsvalue assert v145
+        jsvalue cons_str_3 → v146
+        jsvalue cons_str_28 → v147
+        jsvalue get v146 v147 → v148
+        ; "a".length === 1
+        jsvalue cons_1 → v149
+        jsvalue seq? v148 v149 → v150
+        jsvalue assert v150
+        jsvalue cons_str_29 → v151
+        jsvalue cons_str_28 → v152
+        jsvalue get v151 v152 → v153
+        ; "hello, world!".length === 13
+        jsvalue cons_13 → v154
+        jsvalue seq? v153 v154 → v155
+        jsvalue assert v155
+        jsvalue cons_str_30 → v156
+        jsvalue cons_str_28 → v157
+        jsvalue get v156 v157 → v158
+        ; "a" repeated 60 times.length === 60
+        jsvalue cons_60 → v159
+        jsvalue seq? v158 v159 → v160
+        jsvalue assert v160
+        jsvalue cons_str_31 → v161
+        jsvalue cons_str_6 → v162
+        jsvalue add v161 v162 → v163
+        jsvalue cons_str_28 → v164
+        jsvalue get v163 v164 → v165
+        ; a concatenation result has the right length
+        jsvalue cons_3 → v166
+        jsvalue seq? v165 v166 → v167
+        jsvalue assert v167
+        ; --- indexing ---
+        jsvalue cons_str_7 → v168
+        jsvalue cons_0 → v169
+        jsvalue get v168 v169 → v170
+        ; "abc"[0] === "a"
+        jsvalue cons_str_3 → v171
+        jsvalue seq? v170 v171 → v172
+        jsvalue assert v172
+        jsvalue cons_str_7 → v173
+        jsvalue cons_1 → v174
+        jsvalue get v173 v174 → v175
+        ; "abc"[1] === "b"
+        jsvalue cons_str_5 → v176
+        jsvalue seq? v175 v176 → v177
+        jsvalue assert v177
+        jsvalue cons_str_7 → v178
+        jsvalue cons_2 → v179
+        jsvalue get v178 v179 → v180
+        ; "abc"[2] === "c"
+        jsvalue cons_str_6 → v181
+        jsvalue seq? v180 v181 → v182
+        jsvalue assert v182
+        jsvalue cons_str_7 → v183
+        jsvalue cons_3 → v184
+        jsvalue get v183 v184 → v185
+        ; "abc"[3] is undefined
+        jsvalue cons_undef → v186
+        jsvalue seq? v185 v186 → v187
+        jsvalue assert v187
+        jsvalue cons_str_7 → v188
+        jsvalue cons_1 → v189
+        jsvalue neg v189 → v190
+        jsvalue get v188 v190 → v191
+        ; "abc"[-1] is undefined
+        jsvalue cons_undef → v192
+        jsvalue seq? v191 v192 → v193
+        jsvalue assert v193
+        ; --- a string built at runtime equals the pool literal ---
+        ; ((("ab" + "c") + "") === "abc")
+        jsvalue cons_str_31 → v194
+        jsvalue cons_str_6 → v195
+        jsvalue add v194 v195 → v196
+        jsvalue cons_str_4 → v197
+        jsvalue add v196 v197 → v198
+        jsvalue cons_str_7 → v199
+        jsvalue seq? v198 v199 → v200
+        jsvalue assert v200
+
+        ; (("x" + "y") == "xy")
+        jsvalue cons_str_19 → v201
+        jsvalue cons_str_32 → v202
+        jsvalue add v201 v202 → v203
+        jsvalue cons_str_33 → v204
+        jsvalue eq? v203 v204 → v205
+        jsvalue assert v205
+
+        ; (("x" + "y") != "yx")
+        jsvalue cons_str_19 → v206
+        jsvalue cons_str_32 → v207
+        jsvalue add v206 v207 → v208
+        jsvalue cons_str_34 → v209
+        jsvalue ne? v208 v209 → v210
+        jsvalue assert v210
+    )
+)

@@ -1,0 +1,14 @@
+; expect-error: jsvalue::add: expects 2 input(s) and 1 output(s) per its declared signature, got 1 and 1
+; Operand-count check against the operation's declared signature
+; (prelude.ct): a binary operator given a single operand.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue cons_2 → a2
+        jsvalue cons_3 → a3
+        jsvalue add a → c
+    )
+)

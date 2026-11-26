@@ -1,0 +1,14 @@
+; expect-error: jsvalue::lt?: expects 2 input(s) and 1 output(s) per its declared signature, got 2 and 2
+; Operand-count check against the operation's declared signature
+; (prelude.ct): a comparison that claims two results.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue cons_2 → a2
+        jsvalue cons_3 → a3
+        jsvalue lt? a a2 → c d
+    )
+)

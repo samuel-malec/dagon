@@ -1,0 +1,19 @@
+; expect-error: helper::inner: expects 0 input(s) and 1 output(s) per its declared signature, got 0 and 2
+; Naming a function ('helper inner') yields one function value; here the
+; reference claims two results.
+
+structure helper
+(
+    inner = λ → out
+    (
+        jsvalue cons_1 → out
+    )
+)
+
+structure main
+(
+    run = λ
+    (
+        helper inner → a b
+    )
+)

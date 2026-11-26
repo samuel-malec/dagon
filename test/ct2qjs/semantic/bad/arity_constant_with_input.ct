@@ -1,0 +1,14 @@
+; expect-error: jsvalue::cons_5: expects 0 input(s) and 1 output(s) per its declared signature, got 1 and 1
+; Operand-count check against the operation's declared signature
+; (prelude.ct): a numeric constant constructor given an operand.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue cons_2 → a2
+        jsvalue cons_3 → a3
+        jsvalue cons_5 a → c
+    )
+)

@@ -1,0 +1,12 @@
+; expect-error: slot alloc underflow for name: nothing
+; A value that was never produced cannot be consumed. Every name an
+; instruction reads has to have been bound by an earlier instruction (or be a
+; parameter) -- here 'nothing' never was.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue assert nothing
+    )
+)

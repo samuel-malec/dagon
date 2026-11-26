@@ -1,0 +1,99 @@
+; A 1,000,000-iteration loop written directly in .ct, in the loop shape that
+; counter.ct and sum_array.ct use (a 'loop' dispatcher choosing between a
+; 'body' that tail-calls the dispatcher and an 'exit'). ct2qjs merges that
+; shape into a native goto loop; without the merge every iteration would be a
+; nested call and the 1,000,000th would overflow the stack. This is the
+; ct2qjs-level counterpart of test/js2ct/e2e/deep_while_loop.js.
+;
+; JS:
+;   function count(n) {
+;       let i = 0;
+;       while (i < n) { i = i + 1; }
+;       return i;
+;   }
+;   assert(count(1000000) === 1000000);
+
+structure count
+(
+    body = λ i n → out
+    (
+        jsvalue cons_1 → one
+        jsvalue add i one → inext
+
+        count loop → self
+        f_jj_j call self inext n → out
+    )
+
+    exit = λ i n → out
+    (
+        jsvalue drop n
+        jsvalue move i → out
+    )
+
+    frame = λ A B i n → out
+    (
+        jsvalue dup i → i_1 i_2
+        jsvalue dup n → n_1 n_2
+
+        f_jj_j call A i_1 n_1 → p1
+        f_jj_j call B i_2 n_2 → p2
+        jsvalue join p1 p2 → out
+    )
+
+    loop = λ i n → out
+    (
+        jsvalue dup i → i1 i2
+        jsvalue dup n → n1 n2
+        jsvalue lt? i1 n1 → cmp
+
+        jsvalue dup cmp  → cmp1 cmp2
+        jsvalue not cmp2 → cmp3
+
+        count body  → body_ref
+        count exit  → exit_ref
+        count frame → frame_ref
+
+        f_jj_j opt cmp1 body_ref → alt1
+        f_jj_j opt cmp3 exit_ref → alt2
+        f_jj_j join alt1 alt2 frame_ref → cont
+
+        f_jj_j call cont i2 n2 → out
+    )
+
+    run = λ n → out
+    (
+        jsvalue cons_0 → i0
+        count loop → cont
+        f_jj_j call cont i0 n → out
+    )
+)
+
+structure main
+(
+    run = λ
+    (
+        ; zero iterations: the exit branch is taken immediately
+        jsvalue cons_0 → n0
+        count run → c0
+        f_j_j call c0 n0 → r0
+        jsvalue cons_0 → e0
+        jsvalue seq? r0 e0 → ok0
+        jsvalue assert ok0
+
+        ; one iteration
+        jsvalue cons_1 → n1
+        count run → c1
+        f_j_j call c1 n1 → r1
+        jsvalue cons_1 → e1
+        jsvalue seq? r1 e1 → ok1
+        jsvalue assert ok1
+
+        ; one million iterations
+        jsvalue cons_1000000 → n2
+        count run → c2
+        f_j_j call c2 n2 → r2
+        jsvalue cons_1000000 → e2
+        jsvalue seq? r2 e2 → ok2
+        jsvalue assert ok2
+    )
+)

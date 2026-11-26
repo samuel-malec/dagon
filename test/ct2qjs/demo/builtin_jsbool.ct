@@ -1,0 +1,33 @@
+; structure jsbool shares jsvalue's runtime representation (a comparison result is a plain JS boolean)
+structure main
+(
+    run = λ
+    (
+        ; dup / move / drop
+        jsvalue cons_3 → a0
+        jsvalue cons_4 → b0
+        jsvalue lt? a0 b0 → t0         ; 3 < 4
+        jsbool dup t0 → t1 t2
+        jsbool move t1 → t3
+        jsbool drop t2
+        jsvalue assert t3
+
+        ; lattice: bot / join / opt
+        jsbool bot → bt
+        jsvalue cons_true → t4
+        jsbool join bt t4 → j4
+        jsvalue assert j4
+
+        jsvalue cons_false → f5
+        jsvalue cons_true → t5
+        jsbool join f5 t5 → j5         ; join keeps the first defined value, even a false one
+        jsvalue not j5 → j5n
+        jsvalue assert j5n
+
+        jsvalue cons_false → c6
+        jsvalue cons_true → t6
+        jsbool opt c6 t6 → o6
+        jsvalue undef? o6 → ok6
+        jsvalue assert ok6
+    )
+)

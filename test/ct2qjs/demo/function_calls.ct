@@ -1,0 +1,203 @@
+; Functions and calls at the .ct level beyond what point.ct / box.ct reach:
+; argument order, several params, no params / no result, results used as
+; arguments (nested calls), function references passed in and returned as
+; values (higher-order), one function reused through several references,
+; and a callee that mutates an object it was handed. 'main' is deliberately
+; defined FIRST, before the structures it calls, to show that definition
+; order does not matter.
+
+string "seven"
+
+structure main
+(
+    run = λ
+    (
+        ; --- arguments arrive in the declared order ---
+        arith minus → m1
+        jsvalue cons_10 → a1
+        jsvalue cons_3 → b1
+        f_jj_j call m1 a1 b1 → r1          ; minus(10, 3) == 7
+        jsvalue cons_7 → e1
+        jsvalue seq? r1 e1 → ok1
+        jsvalue assert ok1
+
+        arith minus → m2
+        jsvalue cons_3 → a2
+        jsvalue cons_10 → b2
+        f_jj_j call m2 a2 b2 → r2          ; minus(3, 10) == -7
+        jsvalue cons_7 → e2p
+        jsvalue neg e2p → e2
+        jsvalue seq? r2 e2 → ok2
+        jsvalue assert ok2
+
+        ; --- more than two parameters; each one lands in its own place ---
+        arith weighted → w
+        jsvalue cons_1 → p1
+        jsvalue cons_2 → p2
+        jsvalue cons_3 → p3
+        jsvalue cons_4 → p4
+        jsvalue cons_5 → p5
+        f_j5_j call w p1 p2 p3 p4 p5 → r3  ; 1*10000 + 2*1000 + 3*100 + 4*10 + 5
+        jsvalue cons_12345 → e3
+        jsvalue seq? r3 e3 → ok3
+        jsvalue assert ok3
+
+        ; --- no parameters and no declared result: the call yields undefined ---
+        nothing run → n1
+        f__j call n1 → r4
+        jsvalue cons_undef → e4
+        jsvalue seq? r4 e4 → ok4
+        jsvalue assert ok4
+
+        ; --- a parameter that is simply discarded ---
+        arith ignore_second → i1
+        jsvalue cons_8 → ia
+        jsvalue cons_99 → ib
+        f_jj_j call i1 ia ib → r5
+        jsvalue cons_8 → e5
+        jsvalue seq? r5 e5 → ok5
+        jsvalue assert ok5
+
+        ; --- nested calls: a call result is the argument of the next call ---
+        arith minus → m3
+        arith minus → m4
+        arith minus → m5
+        jsvalue cons_20 → c1
+        jsvalue cons_5  → c2
+        jsvalue cons_4  → c3
+        jsvalue cons_1  → c4
+        f_jj_j call m3 c1 c2 → d1          ; 15
+        f_jj_j call m4 c3 c4 → d2          ; 3
+        f_jj_j call m5 d1 d2 → r6          ; 12
+        jsvalue cons_12 → e6
+        jsvalue seq? r6 e6 → ok6
+        jsvalue assert ok6
+
+        ; --- a function value is an argument: apply(triple, 14) == 42 ---
+        higher apply → ap
+        arith triple → t1
+        jsvalue cons_14 → x1
+        f_jj_j call ap t1 x1 → r7
+        jsvalue cons_42 → e7
+        jsvalue seq? r7 e7 → ok7
+        jsvalue assert ok7
+
+        ; --- ... used twice inside the callee: apply_twice(triple, 2) == 18 ---
+        higher apply_twice → at
+        arith triple → t2
+        jsvalue cons_2 → x2
+        f_jj_j call at t2 x2 → r8
+        jsvalue cons_18 → e8
+        jsvalue seq? r8 e8 → ok8
+        jsvalue assert ok8
+
+        ; --- a function value is a result: fetch the function, then call it ---
+        higher provide → pv
+        f__j call pv → fetched
+        jsvalue cons_5 → x3
+        f_j_j call fetched x3 → r9         ; triple(5) == 15
+        jsvalue cons_15 → e9
+        jsvalue seq? r9 e9 → ok9
+        jsvalue assert ok9
+
+        ; --- one reference, called twice (dup works on function values too) ---
+        arith triple → t3
+        jsvalue dup t3 → t3a t3b
+        jsvalue cons_1 → y1
+        jsvalue cons_2 → y2
+        f_j_j call t3a y1 → s1
+        f_j_j call t3b y2 → s2
+        jsvalue add s1 s2 → r10            ; 3 + 6
+        jsvalue cons_9 → e10
+        jsvalue seq? r10 e10 → ok10
+        jsvalue assert ok10
+
+        ; --- a callee mutates the object it is given; the caller sees it ---
+        jsvalue cons_obj → o0
+        jsvalue dup o0 → o1 o2
+        mutator store_seven → st
+        f_j_j call st o1 → o3
+        jsvalue cons_str_0 → key
+        jsvalue get o2 key → got
+        jsvalue cons_7 → e11
+        jsvalue seq? got e11 → ok11
+        jsvalue assert ok11
+        jsvalue drop o3
+    )
+)
+
+structure arith
+(
+    minus = λ a b → out
+    (
+        jsvalue sub a b → out
+    )
+
+    triple = λ x → out
+    (
+        jsvalue cons_3 → three
+        jsvalue mul x three → out
+    )
+
+    weighted = λ a b c d e → out
+    (
+        jsvalue cons_10000 → k1
+        jsvalue mul a k1 → t1
+        jsvalue cons_1000 → k2
+        jsvalue mul b k2 → t2
+        jsvalue cons_100 → k3
+        jsvalue mul c k3 → t3
+        jsvalue cons_10 → k4
+        jsvalue mul d k4 → t4
+        jsvalue add t1 t2 → s1
+        jsvalue add s1 t3 → s2
+        jsvalue add s2 t4 → s3
+        jsvalue add s3 e → out
+    )
+
+    ignore_second = λ a b → out
+    (
+        jsvalue drop b
+        jsvalue move a → out
+    )
+)
+
+structure nothing
+(
+    run = λ
+    (
+        jsvalue cons_1 → unused
+        jsvalue drop unused
+    )
+)
+
+structure higher
+(
+    apply = λ f x → out
+    (
+        f_j_j call f x → out
+    )
+
+    apply_twice = λ f x → out
+    (
+        jsvalue dup f → f1 f2
+        f_j_j call f1 x → y
+        f_j_j call f2 y → out
+    )
+
+    provide = λ → out
+    (
+        arith triple → ref
+        jsvalue move ref → out
+    )
+)
+
+structure mutator
+(
+    store_seven = λ o → out
+    (
+        jsvalue cons_str_0 → key
+        jsvalue cons_7 → val
+        jsvalue set o key val → out
+    )
+)

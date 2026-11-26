@@ -1,0 +1,14 @@
+; expect-error: jsvalue::pop: expects 1 input(s) and 2 output(s) per its declared signature, got 1 and 1
+; Operand-count check against the operation's declared signature
+; (prelude.ct): pop with one result name (it must name the element and the stack).
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue cons_2 → a2
+        jsvalue cons_3 → a3
+        jsvalue pop a → c
+    )
+)

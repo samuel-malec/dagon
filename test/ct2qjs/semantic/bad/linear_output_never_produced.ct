@@ -1,0 +1,21 @@
+; expect-error: function output name not produced: helper::run -> out
+; A function declares its result name ('→ out') but its body never
+; binds 'out', so there is nothing to return.
+
+structure helper
+(
+    run = λ → out
+    (
+        jsvalue cons_1 → other
+        jsvalue drop other
+    )
+)
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → ok
+        jsvalue assert ok
+    )
+)

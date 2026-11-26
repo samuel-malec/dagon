@@ -1,0 +1,10 @@
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue undef? a → r s
+        jsvalue drop r
+        jsvalue drop s
+    )
+)

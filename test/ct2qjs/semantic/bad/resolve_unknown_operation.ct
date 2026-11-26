@@ -1,0 +1,11 @@
+; expect-error: unresolved instruction: jsvalue::frobnicate
+; 'jsvalue' exists, but frobnicate is not one of its operations.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue frobnicate a → b
+    )
+)

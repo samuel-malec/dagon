@@ -1,0 +1,18 @@
+; expect-error: f__j::call: expects at least 1 input (the callee) and exactly 1 output, got 1 and 0
+; 'call' must name exactly one result (QuickJS functions return a single
+; value); here the result is not bound.
+
+structure main
+(
+    run = λ
+    (
+        main callee → ref
+        f__j call ref
+    )
+
+    callee = λ
+    (
+        jsvalue cons_1 → x
+        jsvalue drop x
+    )
+)

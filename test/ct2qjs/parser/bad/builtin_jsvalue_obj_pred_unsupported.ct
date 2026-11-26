@@ -1,0 +1,9 @@
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_obj → a
+        jsvalue obj? a → r
+        jsvalue assert r
+    )
+)

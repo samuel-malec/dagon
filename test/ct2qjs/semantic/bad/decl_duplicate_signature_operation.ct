@@ -1,0 +1,17 @@
+; expect-error: op already defined: "op"
+; A signature declares the same operation name twice.
+
+signature sig[ T ]
+(
+    op ∷ T → T
+    op ∷ T × T → T
+)
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → ok
+        jsvalue assert ok
+    )
+)

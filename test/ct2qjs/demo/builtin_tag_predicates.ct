@@ -1,0 +1,78 @@
+string "abc"
+
+; undef?, num?, bool?, str?: each consumes one value and yields a bool
+structure main
+(
+    run = λ
+    (
+        ; undef?  (only undefined itself, not other falsy values)
+        jsvalue cons_undef → u0
+        jsvalue undef? u0 → r0
+        jsvalue assert r0
+
+        jsvalue cons_0 → u1
+        jsvalue undef? u1 → r1
+        jsvalue not r1 → r1n
+        jsvalue assert r1n
+
+        jsvalue cons_false → u2
+        jsvalue undef? u2 → r2
+        jsvalue not r2 → r2n
+        jsvalue assert r2n
+
+        jsvalue cons_obj → u3
+        jsvalue undef? u3 → r3
+        jsvalue not r3 → r3n
+        jsvalue assert r3n
+
+        ; num?  (int and float both count, a numeric string does not)
+        jsvalue cons_3 → n0
+        jsvalue num? n0 → r4
+        jsvalue assert r4
+
+        jsvalue cons_3 → n1
+        jsvalue cons_2 → n2
+        jsvalue div n1 n2 → n3          ; 1.5
+        jsvalue num? n3 → r5
+        jsvalue assert r5
+
+        jsvalue cons_str_0 → n4
+        jsvalue num? n4 → r6
+        jsvalue not r6 → r6n
+        jsvalue assert r6n
+
+        jsvalue cons_undef → n5
+        jsvalue num? n5 → r7
+        jsvalue not r7 → r7n
+        jsvalue assert r7n
+
+        ; bool?  (0 and 1 are not booleans)
+        jsvalue cons_true → b0
+        jsvalue bool? b0 → r8
+        jsvalue assert r8
+
+        jsvalue cons_false → b1
+        jsvalue bool? b1 → r9
+        jsvalue assert r9
+
+        jsvalue cons_1 → b2
+        jsvalue bool? b2 → r10
+        jsvalue not r10 → r10n
+        jsvalue assert r10n
+
+        ; str?
+        jsvalue cons_str_0 → s0
+        jsvalue str? s0 → r11
+        jsvalue assert r11
+
+        jsvalue cons_3 → s1
+        jsvalue str? s1 → r12
+        jsvalue not r12 → r12n
+        jsvalue assert r12n
+
+        jsvalue cons_arr → s2
+        jsvalue str? s2 → r13
+        jsvalue not r13 → r13n
+        jsvalue assert r13n
+    )
+)

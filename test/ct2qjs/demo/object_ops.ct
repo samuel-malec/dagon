@@ -1,0 +1,266 @@
+; Objects in depth: missing/overwritten/independent properties, property keys
+; (number vs string, and strings built at runtime), values of every kind,
+; nesting, and reference semantics. objects.ct only covers one integer key
+; and two string keys.
+
+string "x"
+string "y"
+string "one"
+string "1"
+string "2"
+string "two"
+string "k"
+string "k1"
+string "v"
+string "text"
+string "b"
+string "a"
+string "list"
+string "length"
+
+structure main
+(
+    run = λ
+    (
+        ; --- missing, set, overwritten and independent properties ---
+        jsvalue cons_obj → v1
+        ; {}.x is undefined
+        jsvalue dup v1 → v2 v3
+        jsvalue cons_str_0 → v4
+        jsvalue get v3 v4 → v5
+        jsvalue cons_undef → v6
+        jsvalue seq? v5 v6 → v7
+        jsvalue assert v7
+        jsvalue cons_str_0 → v8
+        jsvalue cons_1 → v9
+        jsvalue set v2 v8 v9 → v10
+        ; after o.x = 1
+        jsvalue dup v10 → v11 v12
+        jsvalue cons_str_0 → v13
+        jsvalue get v12 v13 → v14
+        jsvalue cons_1 → v15
+        jsvalue seq? v14 v15 → v16
+        jsvalue assert v16
+        jsvalue cons_str_0 → v17
+        jsvalue cons_2 → v18
+        jsvalue set v11 v17 v18 → v19
+        ; o.x = 2 overwrites
+        jsvalue dup v19 → v20 v21
+        jsvalue cons_str_0 → v22
+        jsvalue get v21 v22 → v23
+        jsvalue cons_2 → v24
+        jsvalue seq? v23 v24 → v25
+        jsvalue assert v25
+        jsvalue cons_str_1 → v26
+        jsvalue cons_3 → v27
+        jsvalue set v20 v26 v27 → v28
+        ; o.y = 3 leaves o.x alone
+        jsvalue dup v28 → v29 v30
+        jsvalue cons_str_0 → v31
+        jsvalue get v30 v31 → v32
+        jsvalue cons_2 → v33
+        jsvalue seq? v32 v33 → v34
+        jsvalue assert v34
+        jsvalue dup v29 → v35 v36
+        jsvalue cons_str_1 → v37
+        jsvalue get v36 v37 → v38
+        jsvalue cons_3 → v39
+        jsvalue seq? v38 v39 → v40
+        jsvalue assert v40
+        jsvalue drop v35
+
+        ; --- a number key and its string form are the same property ---
+        jsvalue cons_obj → v41
+        jsvalue cons_1 → v42
+        jsvalue cons_str_2 → v43
+        jsvalue set v41 v42 v43 → v44
+        ; o[1] = "one" is visible as o["1"]
+        jsvalue dup v44 → v45 v46
+        jsvalue cons_str_3 → v47
+        jsvalue get v46 v47 → v48
+        jsvalue cons_str_2 → v49
+        jsvalue seq? v48 v49 → v50
+        jsvalue assert v50
+        jsvalue cons_str_4 → v51
+        jsvalue cons_str_5 → v52
+        jsvalue set v45 v51 v52 → v53
+        ; o["2"] = "two" is visible as o[2]
+        jsvalue dup v53 → v54 v55
+        jsvalue cons_2 → v56
+        jsvalue get v55 v56 → v57
+        jsvalue cons_str_5 → v58
+        jsvalue seq? v57 v58 → v59
+        jsvalue assert v59
+        jsvalue drop v54
+
+        ; --- a key built at runtime matches the same text from the pool (content, not identity) ---
+        jsvalue cons_obj → v60
+        jsvalue cons_str_6 → v61
+        jsvalue cons_1 → v62
+        jsvalue add v61 v62 → v63
+        jsvalue cons_5 → v64
+        jsvalue set v60 v63 v64 → v65
+        ; "k" + 1 reaches the property "k1"
+        jsvalue dup v65 → v66 v67
+        jsvalue cons_str_7 → v68
+        jsvalue get v67 v68 → v69
+        jsvalue cons_5 → v70
+        jsvalue seq? v69 v70 → v71
+        jsvalue assert v71
+        ; 1 + 1 is 2: the property 2 was never set
+        jsvalue dup v66 → v72 v73
+        jsvalue cons_1 → v74
+        jsvalue cons_1 → v75
+        jsvalue add v74 v75 → v76
+        jsvalue get v73 v76 → v77
+        jsvalue cons_undef → v78
+        jsvalue seq? v77 v78 → v79
+        jsvalue assert v79
+        jsvalue drop v72
+
+        ; --- values of every kind are stored and returned unchanged ---
+        jsvalue cons_obj → v80
+        jsvalue cons_str_8 → v81
+        jsvalue cons_str_9 → v82
+        jsvalue set v80 v81 v82 → v83
+        ; store and load "text"
+        jsvalue dup v83 → v84 v85
+        jsvalue cons_str_8 → v86
+        jsvalue get v85 v86 → v87
+        jsvalue cons_str_9 → v88
+        jsvalue seq? v87 v88 → v89
+        jsvalue assert v89
+        jsvalue drop v84
+        jsvalue cons_obj → v90
+        jsvalue cons_str_8 → v91
+        jsvalue cons_true → v92
+        jsvalue set v90 v91 v92 → v93
+        ; store and load true
+        jsvalue dup v93 → v94 v95
+        jsvalue cons_str_8 → v96
+        jsvalue get v95 v96 → v97
+        jsvalue cons_true → v98
+        jsvalue seq? v97 v98 → v99
+        jsvalue assert v99
+        jsvalue drop v94
+        jsvalue cons_obj → v100
+        jsvalue cons_str_8 → v101
+        jsvalue cons_false → v102
+        jsvalue set v100 v101 v102 → v103
+        ; store and load false (distinct from missing)
+        jsvalue dup v103 → v104 v105
+        jsvalue cons_str_8 → v106
+        jsvalue get v105 v106 → v107
+        jsvalue cons_false → v108
+        jsvalue seq? v107 v108 → v109
+        jsvalue assert v109
+        jsvalue drop v104
+        jsvalue cons_obj → v110
+        jsvalue cons_str_8 → v111
+        jsvalue cons_0 → v112
+        jsvalue set v110 v111 v112 → v113
+        ; store and load 0
+        jsvalue dup v113 → v114 v115
+        jsvalue cons_str_8 → v116
+        jsvalue get v115 v116 → v117
+        jsvalue cons_0 → v118
+        jsvalue seq? v117 v118 → v119
+        jsvalue assert v119
+        jsvalue drop v114
+        jsvalue cons_obj → v120
+        jsvalue cons_str_8 → v121
+        jsvalue cons_undef → v122
+        jsvalue set v120 v121 v122 → v123
+        ; store and load undefined
+        jsvalue dup v123 → v124 v125
+        jsvalue cons_str_8 → v126
+        jsvalue get v125 v126 → v127
+        jsvalue cons_undef → v128
+        jsvalue seq? v127 v128 → v129
+        jsvalue assert v129
+        jsvalue drop v124
+        jsvalue cons_obj → v130
+        jsvalue cons_str_8 → v131
+        jsvalue cons_7 → v132
+        jsvalue neg v132 → v133
+        jsvalue set v130 v131 v133 → v134
+        ; store and load -7
+        jsvalue dup v134 → v135 v136
+        jsvalue cons_str_8 → v137
+        jsvalue get v136 v137 → v138
+        jsvalue cons_7 → v139
+        jsvalue neg v139 → v140
+        jsvalue seq? v138 v140 → v141
+        jsvalue assert v141
+        jsvalue drop v135
+
+        ; --- an object holds an object: outer.a.b ---
+        jsvalue cons_obj → v142
+        jsvalue cons_obj → v143
+        jsvalue cons_str_10 → v144
+        jsvalue cons_42 → v145
+        jsvalue set v143 v144 v145 → v146
+        jsvalue cons_str_11 → v147
+        jsvalue set v142 v147 v146 → v148
+        jsvalue dup v148 → v149 v150
+        jsvalue cons_str_11 → v151
+        jsvalue get v150 v151 → v152
+        jsvalue drop v149
+        ; outer.a.b === 42
+        jsvalue dup v152 → v153 v154
+        jsvalue cons_str_10 → v155
+        jsvalue get v154 v155 → v156
+        jsvalue cons_42 → v157
+        jsvalue seq? v156 v157 → v158
+        jsvalue assert v158
+        jsvalue drop v153
+
+        ; --- an object holds an array; get hands out the stored reference, not a copy ---
+        jsvalue cons_obj → v159
+        jsvalue cons_arr → v160
+        jsvalue cons_1 → v161
+        jsvalue push v160 v161 → v162
+        jsvalue cons_str_12 → v163
+        jsvalue set v159 v163 v162 → v164
+        jsvalue dup v164 → v165 v166
+        jsvalue cons_str_12 → v167
+        jsvalue get v166 v167 → v168
+        jsvalue cons_2 → v169
+        jsvalue push v168 v169 → v170
+        jsvalue drop v170
+        jsvalue dup v165 → v171 v172
+        jsvalue cons_str_12 → v173
+        jsvalue get v172 v173 → v174
+        ; a push through o.list is seen by the next o.list
+        jsvalue dup v174 → v175 v176
+        jsvalue cons_str_13 → v177
+        jsvalue get v176 v177 → v178
+        jsvalue cons_2 → v179
+        jsvalue seq? v178 v179 → v180
+        jsvalue assert v180
+        jsvalue dup v175 → v181 v182
+        jsvalue cons_1 → v183
+        jsvalue get v182 v183 → v184
+        jsvalue cons_2 → v185
+        jsvalue seq? v184 v185 → v186
+        jsvalue assert v186
+        jsvalue drop v181
+        jsvalue drop v171
+
+        ; --- dup aliases an object: a set through one reference shows in the other ---
+        jsvalue cons_obj → v187
+        jsvalue dup v187 → v188 v189
+        jsvalue cons_str_6 → v190
+        jsvalue cons_11 → v191
+        jsvalue set v188 v190 v191 → v192
+        jsvalue drop v192
+        ; set through the first reference, read through the second
+        jsvalue dup v189 → v193 v194
+        jsvalue cons_str_6 → v195
+        jsvalue get v194 v195 → v196
+        jsvalue cons_11 → v197
+        jsvalue seq? v196 v197 → v198
+        jsvalue assert v198
+        jsvalue drop v193
+    )
+)

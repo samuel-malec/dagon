@@ -1,0 +1,77 @@
+; structure num shares jsvalue's runtime representation, so its ops behave like the jsvalue ones
+structure main
+(
+    run = λ
+    (
+        num cons_6 → a0
+        num cons_3 → b0
+        num add a0 b0 → r0
+        num cons_9 → e0
+        num eq? r0 e0 → ok0
+        jsvalue assert ok0
+
+        num cons_6 → a1
+        num cons_3 → b1
+        num sub a1 b1 → r1
+        num cons_3 → e1
+        num eq? r1 e1 → ok1
+        jsvalue assert ok1
+
+        num cons_6 → a2
+        num cons_3 → b2
+        num mul a2 b2 → r2
+        num cons_18 → e2
+        num eq? r2 e2 → ok2
+        jsvalue assert ok2
+
+        num cons_6 → a3
+        num cons_3 → b3
+        num div a3 b3 → r3
+        num cons_2 → e3
+        num eq? r3 e3 → ok3
+        jsvalue assert ok3
+
+        num cons_3 → a4
+        num cons_4 → b4
+        num lt? a4 b4 → ok4          ; 3 < 4
+        jsvalue assert ok4
+
+        num cons_3 → a5
+        num cons_3 → b5
+        num le? a5 b5 → ok5          ; 3 <= 3
+        jsvalue assert ok5
+
+        num cons_4 → a6
+        num cons_3 → b6
+        num gt? a6 b6 → ok6          ; 4 > 3
+        jsvalue assert ok6
+
+        num cons_3 → a7
+        num cons_3 → b7
+        num ge? a7 b7 → ok7          ; 3 >= 3
+        jsvalue assert ok7
+
+        ; dup / move / drop
+        num cons_5 → a8
+        num dup a8 → c8 d8
+        num move c8 → m8
+        num drop d8
+        num cons_5 → e8
+        num eq? m8 e8 → ok8
+        jsvalue assert ok8
+
+        ; lattice: bot / join / opt
+        num bot → bt
+        num cons_4 → x9
+        num join bt x9 → j9
+        num cons_4 → e9
+        num eq? j9 e9 → ok9
+        jsvalue assert ok9
+
+        jsvalue cons_false → c10
+        num cons_4 → x10
+        num opt c10 x10 → o10
+        jsvalue undef? o10 → ok10
+        jsvalue assert ok10
+    )
+)

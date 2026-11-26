@@ -1,0 +1,8 @@
+structure main
+(
+    run = λ
+    (
+        num top → t
+        num drop t
+    )
+)

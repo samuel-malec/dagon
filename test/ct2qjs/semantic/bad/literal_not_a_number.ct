@@ -1,0 +1,11 @@
+; expect-error: argument of cons_ is not a number
+; A numeric constant constructor 'cons_<n>' needs digits after the underscore.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_abc → a
+        jsvalue drop a
+    )
+)

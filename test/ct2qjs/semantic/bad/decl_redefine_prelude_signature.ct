@@ -1,0 +1,15 @@
+; expect-error: lattice already defined: "lattice"
+; 'lattice' is a signature of prelude.ct; a program cannot redefine it.
+
+signature lattice[ T ]
+(
+)
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → ok
+        jsvalue assert ok
+    )
+)

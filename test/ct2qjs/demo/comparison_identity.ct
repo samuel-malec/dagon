@@ -1,0 +1,95 @@
+; Objects and arrays compare by identity, never by content. dup creates a
+; second reference to the same object (so the aliases are === each other);
+; two separate cons_obj / cons_arr results are distinct; and set / push
+; return the very same object they were given (mutation in place, not a
+; copy).
+
+string "k"
+
+structure main
+(
+    run = λ
+    (
+        ; --- an object is the same as its own alias ---
+        jsvalue cons_obj → o
+        jsvalue dup o → o1 o2
+        jsvalue seq? o1 o2 → same_o
+        jsvalue assert same_o
+
+        ; --- ... and so is an array, under == as well ---
+        jsvalue cons_arr → a
+        jsvalue dup a → a1 a2
+        jsvalue eq? a1 a2 → same_a
+        jsvalue assert same_a
+
+        ; --- two separate objects are distinct under every comparison ---
+        jsvalue cons_obj → p
+        jsvalue cons_obj → q
+        jsvalue seq? p q → r
+        jsvalue not r → nr
+        jsvalue assert nr
+
+        jsvalue cons_obj → p
+        jsvalue cons_obj → q
+        jsvalue eq? p q → r
+        jsvalue not r → nr
+        jsvalue assert nr
+
+        jsvalue cons_obj → p
+        jsvalue cons_obj → q
+        jsvalue sne? p q → r
+        jsvalue assert r
+
+        jsvalue cons_obj → p
+        jsvalue cons_obj → q
+        jsvalue ne? p q → r
+        jsvalue assert r
+
+        ; --- two separate arrays are distinct under every comparison ---
+        jsvalue cons_arr → p
+        jsvalue cons_arr → q
+        jsvalue seq? p q → r
+        jsvalue not r → nr
+        jsvalue assert nr
+
+        jsvalue cons_arr → p
+        jsvalue cons_arr → q
+        jsvalue eq? p q → r
+        jsvalue not r → nr
+        jsvalue assert nr
+
+        jsvalue cons_arr → p
+        jsvalue cons_arr → q
+        jsvalue sne? p q → r
+        jsvalue assert r
+
+        jsvalue cons_arr → p
+        jsvalue cons_arr → q
+        jsvalue ne? p q → r
+        jsvalue assert r
+
+        ; --- an object is not an array ---
+        jsvalue cons_obj → p
+        jsvalue cons_arr → q
+        jsvalue seq? p q → r
+        jsvalue not r → nr
+        jsvalue assert nr
+
+        ; --- set mutates in place and hands back the same object ---
+        jsvalue cons_obj → m
+        jsvalue dup m → m1 m2
+        jsvalue cons_str_0 → key
+        jsvalue cons_7 → val
+        jsvalue set m1 key val → m3
+        jsvalue seq? m3 m2 → same_m
+        jsvalue assert same_m
+
+        ; --- push returns the same array too ---
+        jsvalue cons_arr → s
+        jsvalue dup s → s1 s2
+        jsvalue cons_1 → one
+        jsvalue push s1 one → s3
+        jsvalue seq? s3 s2 → same_s
+        jsvalue assert same_s
+    )
+)

@@ -1,0 +1,21 @@
+; expect-error: sig already defined: "sig"
+; The same signature name is declared twice.
+
+signature sig[ T ]
+(
+    op ∷ T → T
+)
+
+signature sig[ T ]
+(
+    other ∷ T → T
+)
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → ok
+        jsvalue assert ok
+    )
+)

@@ -1,0 +1,18 @@
+; expect-error: f__j::join: expects at least 2 inputs (the two dispatch alternatives) and 1 output, got 1 and 1
+; A function-level 'join' merges two dispatch alternatives; here only
+; one is given.
+
+structure main
+(
+    run = λ
+    (
+        main callee → ref
+        f__j join ref → r
+    )
+
+    callee = λ
+    (
+        jsvalue cons_1 → x
+        jsvalue drop x
+    )
+)

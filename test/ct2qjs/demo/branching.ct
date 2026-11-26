@@ -1,0 +1,279 @@
+; if/else at the .ct level without any loop: the opt / join / call dispatch
+; that js2ct emits for a conditional. fib.ct, counter.ct and sum_array.ct only
+; use this pattern in loop shape (one branch tail-calls the dispatcher).
+;
+;   choose(c, a, b)  = c ? a : b
+;   ite(c, f, g, x)  = c ? f(x) : g(x)           (branches are function values)
+;   sign(x)          = x < 0 ? -1 : (x == 0 ? 0 : 1)    (nested ite)
+;   fact(n)          = n <= 1 ? 1 : n * fact(n - 1)     (non-tail recursion)
+;
+; The condition is tested for truthiness, so 0, "" and undefined select the
+; else branch, while any other value (including "0" and {}) selects the then
+; branch.
+
+string ""
+string "0"
+
+structure main
+(
+    run = λ
+    (
+        ; --- choose with real booleans ---
+        jsvalue cons_true → c1
+        jsvalue cons_1 → a1
+        jsvalue cons_2 → b1
+        choose run → ch1
+        f_j3_j call ch1 c1 a1 b1 → r1
+        jsvalue cons_1 → e1
+        jsvalue seq? r1 e1 → ok1
+        jsvalue assert ok1
+
+        jsvalue cons_false → c2
+        jsvalue cons_1 → a2
+        jsvalue cons_2 → b2
+        choose run → ch2
+        f_j3_j call ch2 c2 a2 b2 → r2
+        jsvalue cons_2 → e2
+        jsvalue seq? r2 e2 → ok2
+        jsvalue assert ok2
+
+        ; --- the selected branch may itself produce a falsy value ---
+        jsvalue cons_true → c3
+        jsvalue cons_0 → a3
+        jsvalue cons_9 → b3
+        choose run → ch3
+        f_j3_j call ch3 c3 a3 b3 → r3
+        jsvalue cons_0 → e3
+        jsvalue seq? r3 e3 → ok3
+        jsvalue assert ok3
+
+        jsvalue cons_false → c4
+        jsvalue cons_9 → a4
+        jsvalue cons_undef → b4
+        choose run → ch4
+        f_j3_j call ch4 c4 a4 b4 → r4
+        jsvalue cons_undef → e4
+        jsvalue seq? r4 e4 → ok4
+        jsvalue assert ok4
+
+        ; --- truthy / falsy conditions that are not booleans ---
+        jsvalue cons_7 → c5
+        jsvalue cons_1 → a5
+        jsvalue cons_2 → b5
+        choose run → ch5
+        f_j3_j call ch5 c5 a5 b5 → r5          ; 7 is truthy
+        jsvalue cons_1 → e5
+        jsvalue seq? r5 e5 → ok5
+        jsvalue assert ok5
+
+        jsvalue cons_0 → c6
+        jsvalue cons_1 → a6
+        jsvalue cons_2 → b6
+        choose run → ch6
+        f_j3_j call ch6 c6 a6 b6 → r6          ; 0 is falsy
+        jsvalue cons_2 → e6
+        jsvalue seq? r6 e6 → ok6
+        jsvalue assert ok6
+
+        jsvalue cons_str_0 → c7
+        jsvalue cons_1 → a7
+        jsvalue cons_2 → b7
+        choose run → ch7
+        f_j3_j call ch7 c7 a7 b7 → r7          ; "" is falsy
+        jsvalue cons_2 → e7
+        jsvalue seq? r7 e7 → ok7
+        jsvalue assert ok7
+
+        jsvalue cons_str_1 → c8
+        jsvalue cons_1 → a8
+        jsvalue cons_2 → b8
+        choose run → ch8
+        f_j3_j call ch8 c8 a8 b8 → r8          ; "0" is truthy (non-empty)
+        jsvalue cons_1 → e8
+        jsvalue seq? r8 e8 → ok8
+        jsvalue assert ok8
+
+        jsvalue cons_undef → c9
+        jsvalue cons_1 → a9
+        jsvalue cons_2 → b9
+        choose run → ch9
+        f_j3_j call ch9 c9 a9 b9 → r9          ; undefined is falsy
+        jsvalue cons_2 → e9
+        jsvalue seq? r9 e9 → ok9
+        jsvalue assert ok9
+
+        jsvalue cons_obj → c10
+        jsvalue cons_1 → a10
+        jsvalue cons_2 → b10
+        choose run → ch10
+        f_j3_j call ch10 c10 a10 b10 → r10     ; {} is truthy
+        jsvalue cons_1 → e10
+        jsvalue seq? r10 e10 → ok10
+        jsvalue assert ok10
+
+        ; --- nested if/else: sign(-5) == -1, sign(0) == 0, sign(9) == 1 ---
+        jsvalue cons_5 → s1p
+        jsvalue neg s1p → s1
+        sign run → sg1
+        f_j_j call sg1 s1 → q1
+        jsvalue cons_1 → q1e
+        jsvalue neg q1e → e11
+        jsvalue seq? q1 e11 → ok11
+        jsvalue assert ok11
+
+        jsvalue cons_0 → s2
+        sign run → sg2
+        f_j_j call sg2 s2 → q2
+        jsvalue cons_0 → e12
+        jsvalue seq? q2 e12 → ok12
+        jsvalue assert ok12
+
+        jsvalue cons_9 → s3
+        sign run → sg3
+        f_j_j call sg3 s3 → q3
+        jsvalue cons_1 → e13
+        jsvalue seq? q3 e13 → ok13
+        jsvalue assert ok13
+
+        ; --- non-tail recursion through the dispatcher: fact(5) == 120 ---
+        jsvalue cons_5 → n1
+        fact run → fr
+        f_j_j call fr n1 → q4
+        jsvalue cons_120 → e14
+        jsvalue seq? q4 e14 → ok14
+        jsvalue assert ok14
+
+        jsvalue cons_1 → n2
+        fact run → fr2
+        f_j_j call fr2 n2 → q5
+        jsvalue cons_1 → e15
+        jsvalue seq? q5 e15 → ok15
+        jsvalue assert ok15
+    )
+)
+
+; c ? a : b, with the two alternatives as functions that keep one argument
+structure choose
+(
+    keep_first = λ a b → out
+    (
+        jsvalue drop b
+        jsvalue move a → out
+    )
+
+    keep_second = λ a b → out
+    (
+        jsvalue drop a
+        jsvalue move b → out
+    )
+
+    run = λ c a b → out
+    (
+        jsvalue dup c → c1 c2
+        jsvalue not c2 → nc
+
+        choose keep_first  → then_ref
+        choose keep_second → else_ref
+
+        f_jj_j opt c1 then_ref → alt1
+        f_jj_j opt nc else_ref → alt2
+        f_jj_j join alt1 alt2  → picked
+
+        f_jj_j call picked a b → out
+    )
+)
+
+; c ? f(x) : g(x), with f and g passed in as function values
+structure ite
+(
+    run = λ c f g x → out
+    (
+        jsvalue dup c → c1 c2
+        jsvalue not c2 → nc
+
+        f_j_j opt c1 f → alt1
+        f_j_j opt nc g → alt2
+        f_j_j join alt1 alt2 → picked
+
+        f_j_j call picked x → out
+    )
+)
+
+structure sign
+(
+    minus_one = λ x → out
+    (
+        jsvalue drop x
+        jsvalue cons_1 → one
+        jsvalue neg one → out
+    )
+
+    plus_one = λ x → out
+    (
+        jsvalue drop x
+        jsvalue cons_1 → out
+    )
+
+    zero = λ x → out
+    (
+        jsvalue drop x
+        jsvalue cons_0 → out
+    )
+
+    ; x == 0 ? 0 : 1
+    nonneg = λ x → out
+    (
+        jsvalue dup x → x1 x2
+        jsvalue cons_0 → z
+        jsvalue eq? x1 z → is_zero
+
+        sign zero     → f
+        sign plus_one → g
+        ite run       → dispatch
+        f_j4_j call dispatch is_zero f g x2 → out
+    )
+
+    run = λ x → out
+    (
+        jsvalue dup x → x1 x2
+        jsvalue cons_0 → z
+        jsvalue lt? x1 z → is_neg
+
+        sign minus_one → f
+        sign nonneg    → g
+        ite run        → dispatch
+        f_j4_j call dispatch is_neg f g x2 → out
+    )
+)
+
+structure fact
+(
+    one = λ n → out
+    (
+        jsvalue drop n
+        jsvalue cons_1 → out
+    )
+
+    ; n * fact(n - 1)
+    step = λ n → out
+    (
+        jsvalue dup n → n1 n2
+        jsvalue cons_1 → k
+        jsvalue sub n1 k → m
+        fact run → self
+        f_j_j call self m → r
+        jsvalue mul n2 r → out
+    )
+
+    run = λ n → out
+    (
+        jsvalue dup n → n1 n2
+        jsvalue cons_1 → k
+        jsvalue le? n1 k → is_base
+
+        fact one  → f
+        fact step → g
+        ite run   → dispatch
+        f_j4_j call dispatch is_base f g n2 → out
+    )
+)

@@ -1,0 +1,18 @@
+; expect-error: unimplemented builtin: qjs_val_frobnicate
+; A structure may bind an operation to any builtin name, but the code
+; generator only knows the qjs_val_* builtins it implements. This binding
+; resolves fine and is rejected when the instruction is lowered.
+
+structure custom
+(
+    frob = qjs_val_frobnicate
+)
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        custom frob a → b
+    )
+)

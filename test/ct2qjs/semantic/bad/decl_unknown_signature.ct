@@ -1,0 +1,15 @@
+; expect-error: unknown signature: "nosuchsig"
+; A structure header may only implement signatures that have been declared.
+
+structure custom : nosuchsig[ x ]
+(
+)
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → ok
+        jsvalue assert ok
+    )
+)

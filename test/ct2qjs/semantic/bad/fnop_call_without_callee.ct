@@ -1,0 +1,10 @@
+; expect-error: f__j::call: expects at least 1 input (the callee) and exactly 1 output, got 0 and 1
+; 'call' needs the function to call as its first input; here it has none.
+
+structure main
+(
+    run = λ
+    (
+        f__j call → r
+    )
+)

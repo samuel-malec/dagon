@@ -1,0 +1,604 @@
+; Comparison operators across booleans, numbers, undefined and NaN. The existing
+; comparisons.ct / strict_equality.ct only compare a few positive integers.
+; Pairs that differ only in type tell eq? (==, coercing) and seq? (===,
+; strict) apart; relational operators follow JS coercion (true is 1, false is
+; 0, undefined and NaN compare false with everything). The first section is a
+; full truth table (a < b, a > b, a == b) so that no operator can be swapped
+; for its neighbour (lt?/le?, gt?/ge?, ...) without a failure.
+
+string ""
+
+structure main
+(
+    run = λ
+    (
+        ; --- truth table of all eight operators on numbers: less, greater, equal ---
+        ; (1 < 2)
+        jsvalue cons_1 → v1
+        jsvalue cons_2 → v2
+        jsvalue lt? v1 v2 → v3
+        jsvalue assert v3
+
+        ; !(2 < 1)
+        jsvalue cons_2 → v4
+        jsvalue cons_1 → v5
+        jsvalue lt? v4 v5 → v6
+        jsvalue not v6 → v7
+        jsvalue assert v7
+
+        ; !(2 < 2)
+        jsvalue cons_2 → v8
+        jsvalue cons_2 → v9
+        jsvalue lt? v8 v9 → v10
+        jsvalue not v10 → v11
+        jsvalue assert v11
+
+        ; (1 <= 2)
+        jsvalue cons_1 → v12
+        jsvalue cons_2 → v13
+        jsvalue le? v12 v13 → v14
+        jsvalue assert v14
+
+        ; !(2 <= 1)
+        jsvalue cons_2 → v15
+        jsvalue cons_1 → v16
+        jsvalue le? v15 v16 → v17
+        jsvalue not v17 → v18
+        jsvalue assert v18
+
+        ; (2 <= 2)
+        jsvalue cons_2 → v19
+        jsvalue cons_2 → v20
+        jsvalue le? v19 v20 → v21
+        jsvalue assert v21
+
+        ; !(1 > 2)
+        jsvalue cons_1 → v22
+        jsvalue cons_2 → v23
+        jsvalue gt? v22 v23 → v24
+        jsvalue not v24 → v25
+        jsvalue assert v25
+
+        ; (2 > 1)
+        jsvalue cons_2 → v26
+        jsvalue cons_1 → v27
+        jsvalue gt? v26 v27 → v28
+        jsvalue assert v28
+
+        ; !(2 > 2)
+        jsvalue cons_2 → v29
+        jsvalue cons_2 → v30
+        jsvalue gt? v29 v30 → v31
+        jsvalue not v31 → v32
+        jsvalue assert v32
+
+        ; !(1 >= 2)
+        jsvalue cons_1 → v33
+        jsvalue cons_2 → v34
+        jsvalue ge? v33 v34 → v35
+        jsvalue not v35 → v36
+        jsvalue assert v36
+
+        ; (2 >= 1)
+        jsvalue cons_2 → v37
+        jsvalue cons_1 → v38
+        jsvalue ge? v37 v38 → v39
+        jsvalue assert v39
+
+        ; (2 >= 2)
+        jsvalue cons_2 → v40
+        jsvalue cons_2 → v41
+        jsvalue ge? v40 v41 → v42
+        jsvalue assert v42
+
+        ; !(1 == 2)
+        jsvalue cons_1 → v43
+        jsvalue cons_2 → v44
+        jsvalue eq? v43 v44 → v45
+        jsvalue not v45 → v46
+        jsvalue assert v46
+
+        ; !(2 == 1)
+        jsvalue cons_2 → v47
+        jsvalue cons_1 → v48
+        jsvalue eq? v47 v48 → v49
+        jsvalue not v49 → v50
+        jsvalue assert v50
+
+        ; (2 == 2)
+        jsvalue cons_2 → v51
+        jsvalue cons_2 → v52
+        jsvalue eq? v51 v52 → v53
+        jsvalue assert v53
+
+        ; (1 != 2)
+        jsvalue cons_1 → v54
+        jsvalue cons_2 → v55
+        jsvalue ne? v54 v55 → v56
+        jsvalue assert v56
+
+        ; (2 != 1)
+        jsvalue cons_2 → v57
+        jsvalue cons_1 → v58
+        jsvalue ne? v57 v58 → v59
+        jsvalue assert v59
+
+        ; !(2 != 2)
+        jsvalue cons_2 → v60
+        jsvalue cons_2 → v61
+        jsvalue ne? v60 v61 → v62
+        jsvalue not v62 → v63
+        jsvalue assert v63
+
+        ; !(1 === 2)
+        jsvalue cons_1 → v64
+        jsvalue cons_2 → v65
+        jsvalue seq? v64 v65 → v66
+        jsvalue not v66 → v67
+        jsvalue assert v67
+
+        ; !(2 === 1)
+        jsvalue cons_2 → v68
+        jsvalue cons_1 → v69
+        jsvalue seq? v68 v69 → v70
+        jsvalue not v70 → v71
+        jsvalue assert v71
+
+        ; (2 === 2)
+        jsvalue cons_2 → v72
+        jsvalue cons_2 → v73
+        jsvalue seq? v72 v73 → v74
+        jsvalue assert v74
+
+        ; (1 !== 2)
+        jsvalue cons_1 → v75
+        jsvalue cons_2 → v76
+        jsvalue sne? v75 v76 → v77
+        jsvalue assert v77
+
+        ; (2 !== 1)
+        jsvalue cons_2 → v78
+        jsvalue cons_1 → v79
+        jsvalue sne? v78 v79 → v80
+        jsvalue assert v80
+
+        ; !(2 !== 2)
+        jsvalue cons_2 → v81
+        jsvalue cons_2 → v82
+        jsvalue sne? v81 v82 → v83
+        jsvalue not v83 → v84
+        jsvalue assert v84
+
+        ; --- booleans and numbers: == coerces, === does not ---
+        ; (true == 1)
+        jsvalue cons_true → v85
+        jsvalue cons_1 → v86
+        jsvalue eq? v85 v86 → v87
+        jsvalue assert v87
+
+        ; !(true === 1)
+        jsvalue cons_true → v88
+        jsvalue cons_1 → v89
+        jsvalue seq? v88 v89 → v90
+        jsvalue not v90 → v91
+        jsvalue assert v91
+
+        ; (false == 0)
+        jsvalue cons_false → v92
+        jsvalue cons_0 → v93
+        jsvalue eq? v92 v93 → v94
+        jsvalue assert v94
+
+        ; !(false === 0)
+        jsvalue cons_false → v95
+        jsvalue cons_0 → v96
+        jsvalue seq? v95 v96 → v97
+        jsvalue not v97 → v98
+        jsvalue assert v98
+
+        ; !(true != 1)
+        jsvalue cons_true → v99
+        jsvalue cons_1 → v100
+        jsvalue ne? v99 v100 → v101
+        jsvalue not v101 → v102
+        jsvalue assert v102
+
+        ; (true !== 1)
+        jsvalue cons_true → v103
+        jsvalue cons_1 → v104
+        jsvalue sne? v103 v104 → v105
+        jsvalue assert v105
+
+        ; !(true == 2)   -- true coerces to 1, not to 'any non-zero'
+        jsvalue cons_true → v106
+        jsvalue cons_2 → v107
+        jsvalue eq? v106 v107 → v108
+        jsvalue not v108 → v109
+        jsvalue assert v109
+
+        ; (true != 2)
+        jsvalue cons_true → v110
+        jsvalue cons_2 → v111
+        jsvalue ne? v110 v111 → v112
+        jsvalue assert v112
+
+        ; (true === true)
+        jsvalue cons_true → v113
+        jsvalue cons_true → v114
+        jsvalue seq? v113 v114 → v115
+        jsvalue assert v115
+
+        ; (false === false)
+        jsvalue cons_false → v116
+        jsvalue cons_false → v117
+        jsvalue seq? v116 v117 → v118
+        jsvalue assert v118
+
+        ; !(true === false)
+        jsvalue cons_true → v119
+        jsvalue cons_false → v120
+        jsvalue seq? v119 v120 → v121
+        jsvalue not v121 → v122
+        jsvalue assert v122
+
+        ; (true !== false)
+        jsvalue cons_true → v123
+        jsvalue cons_false → v124
+        jsvalue sne? v123 v124 → v125
+        jsvalue assert v125
+
+        ; --- booleans are ordered 0 < 1 ---
+        ; (false < true)
+        jsvalue cons_false → v126
+        jsvalue cons_true → v127
+        jsvalue lt? v126 v127 → v128
+        jsvalue assert v128
+
+        ; (true > false)
+        jsvalue cons_true → v129
+        jsvalue cons_false → v130
+        jsvalue gt? v129 v130 → v131
+        jsvalue assert v131
+
+        ; (true <= true)
+        jsvalue cons_true → v132
+        jsvalue cons_true → v133
+        jsvalue le? v132 v133 → v134
+        jsvalue assert v134
+
+        ; (false >= false)
+        jsvalue cons_false → v135
+        jsvalue cons_false → v136
+        jsvalue ge? v135 v136 → v137
+        jsvalue assert v137
+
+        ; (true < 2)
+        jsvalue cons_true → v138
+        jsvalue cons_2 → v139
+        jsvalue lt? v138 v139 → v140
+        jsvalue assert v140
+
+        ; !(false < (-1))
+        jsvalue cons_false → v141
+        jsvalue cons_1 → v142
+        jsvalue neg v142 → v143
+        jsvalue lt? v141 v143 → v144
+        jsvalue not v144 → v145
+        jsvalue assert v145
+
+        ; !(false > true)
+        jsvalue cons_false → v146
+        jsvalue cons_true → v147
+        jsvalue gt? v146 v147 → v148
+        jsvalue not v148 → v149
+        jsvalue assert v149
+
+        ; --- negative numbers ---
+        ; ((-1) < 0)
+        jsvalue cons_1 → v150
+        jsvalue neg v150 → v151
+        jsvalue cons_0 → v152
+        jsvalue lt? v151 v152 → v153
+        jsvalue assert v153
+
+        ; (0 > (-1))
+        jsvalue cons_0 → v154
+        jsvalue cons_1 → v155
+        jsvalue neg v155 → v156
+        jsvalue gt? v154 v156 → v157
+        jsvalue assert v157
+
+        ; ((-2) <= (-1))
+        jsvalue cons_2 → v158
+        jsvalue neg v158 → v159
+        jsvalue cons_1 → v160
+        jsvalue neg v160 → v161
+        jsvalue le? v159 v161 → v162
+        jsvalue assert v162
+
+        ; ((-1) >= (-1))
+        jsvalue cons_1 → v163
+        jsvalue neg v163 → v164
+        jsvalue cons_1 → v165
+        jsvalue neg v165 → v166
+        jsvalue ge? v164 v166 → v167
+        jsvalue assert v167
+
+        ; ((-5) < (-2))
+        jsvalue cons_5 → v168
+        jsvalue neg v168 → v169
+        jsvalue cons_2 → v170
+        jsvalue neg v170 → v171
+        jsvalue lt? v169 v171 → v172
+        jsvalue assert v172
+
+        ; ((-1) === (-1))
+        jsvalue cons_1 → v173
+        jsvalue neg v173 → v174
+        jsvalue cons_1 → v175
+        jsvalue neg v175 → v176
+        jsvalue seq? v174 v176 → v177
+        jsvalue assert v177
+
+        ; ((-1) !== 1)
+        jsvalue cons_1 → v178
+        jsvalue neg v178 → v179
+        jsvalue cons_1 → v180
+        jsvalue sne? v179 v180 → v181
+        jsvalue assert v181
+
+        ; ((-1) != 1)
+        jsvalue cons_1 → v182
+        jsvalue neg v182 → v183
+        jsvalue cons_1 → v184
+        jsvalue ne? v183 v184 → v185
+        jsvalue assert v185
+
+        ; ((-2147483647) < 2147483647)
+        jsvalue cons_2147483647 → v186
+        jsvalue neg v186 → v187
+        jsvalue cons_2147483647 → v188
+        jsvalue lt? v187 v188 → v189
+        jsvalue assert v189
+
+        ; !(1 <= (-1))
+        jsvalue cons_1 → v190
+        jsvalue cons_1 → v191
+        jsvalue neg v191 → v192
+        jsvalue le? v190 v192 → v193
+        jsvalue not v193 → v194
+        jsvalue assert v194
+
+        ; !((-1) >= 1)
+        jsvalue cons_1 → v195
+        jsvalue neg v195 → v196
+        jsvalue cons_1 → v197
+        jsvalue ge? v196 v197 → v198
+        jsvalue not v198 → v199
+        jsvalue assert v199
+
+        ; ((-0) === 0)   -- -0 === 0
+        jsvalue cons_0 → v200
+        jsvalue neg v200 → v201
+        jsvalue cons_0 → v202
+        jsvalue seq? v201 v202 → v203
+        jsvalue assert v203
+
+        ; ((-0) <= 0)
+        jsvalue cons_0 → v204
+        jsvalue neg v204 → v205
+        jsvalue cons_0 → v206
+        jsvalue le? v205 v206 → v207
+        jsvalue assert v207
+
+        ; !((-0) < 0)
+        jsvalue cons_0 → v208
+        jsvalue neg v208 → v209
+        jsvalue cons_0 → v210
+        jsvalue lt? v209 v210 → v211
+        jsvalue not v211 → v212
+        jsvalue assert v212
+
+        ; --- undefined ---
+        ; (undefined == undefined)
+        jsvalue cons_undef → v213
+        jsvalue cons_undef → v214
+        jsvalue eq? v213 v214 → v215
+        jsvalue assert v215
+
+        ; (undefined === undefined)
+        jsvalue cons_undef → v216
+        jsvalue cons_undef → v217
+        jsvalue seq? v216 v217 → v218
+        jsvalue assert v218
+
+        ; !(undefined == 0)
+        jsvalue cons_undef → v219
+        jsvalue cons_0 → v220
+        jsvalue eq? v219 v220 → v221
+        jsvalue not v221 → v222
+        jsvalue assert v222
+
+        ; (undefined != 0)
+        jsvalue cons_undef → v223
+        jsvalue cons_0 → v224
+        jsvalue ne? v223 v224 → v225
+        jsvalue assert v225
+
+        ; (undefined !== 0)
+        jsvalue cons_undef → v226
+        jsvalue cons_0 → v227
+        jsvalue sne? v226 v227 → v228
+        jsvalue assert v228
+
+        ; !(undefined == false)
+        jsvalue cons_undef → v229
+        jsvalue cons_false → v230
+        jsvalue eq? v229 v230 → v231
+        jsvalue not v231 → v232
+        jsvalue assert v232
+
+        ; !(undefined == "")
+        jsvalue cons_undef → v233
+        jsvalue cons_str_0 → v234
+        jsvalue eq? v233 v234 → v235
+        jsvalue not v235 → v236
+        jsvalue assert v236
+
+        ; !(undefined < 1)   -- undefined converts to NaN
+        jsvalue cons_undef → v237
+        jsvalue cons_1 → v238
+        jsvalue lt? v237 v238 → v239
+        jsvalue not v239 → v240
+        jsvalue assert v240
+
+        ; !(undefined > 1)
+        jsvalue cons_undef → v241
+        jsvalue cons_1 → v242
+        jsvalue gt? v241 v242 → v243
+        jsvalue not v243 → v244
+        jsvalue assert v244
+
+        ; !(undefined <= 1)
+        jsvalue cons_undef → v245
+        jsvalue cons_1 → v246
+        jsvalue le? v245 v246 → v247
+        jsvalue not v247 → v248
+        jsvalue assert v248
+
+        ; !(undefined >= 1)
+        jsvalue cons_undef → v249
+        jsvalue cons_1 → v250
+        jsvalue ge? v249 v250 → v251
+        jsvalue not v251 → v252
+        jsvalue assert v252
+
+        ; !(undefined <= undefined)
+        jsvalue cons_undef → v253
+        jsvalue cons_undef → v254
+        jsvalue le? v253 v254 → v255
+        jsvalue not v255 → v256
+        jsvalue assert v256
+
+        ; !(undefined >= undefined)
+        jsvalue cons_undef → v257
+        jsvalue cons_undef → v258
+        jsvalue ge? v257 v258 → v259
+        jsvalue not v259 → v260
+        jsvalue assert v260
+
+        ; --- NaN: every relation is false, only the negated ones hold ---
+        ; !((0 / 0) == (0 / 0))
+        jsvalue cons_0 → v261
+        jsvalue cons_0 → v262
+        jsvalue div v261 v262 → v263
+        jsvalue cons_0 → v264
+        jsvalue cons_0 → v265
+        jsvalue div v264 v265 → v266
+        jsvalue eq? v263 v266 → v267
+        jsvalue not v267 → v268
+        jsvalue assert v268
+
+        ; !((0 / 0) === (0 / 0))
+        jsvalue cons_0 → v269
+        jsvalue cons_0 → v270
+        jsvalue div v269 v270 → v271
+        jsvalue cons_0 → v272
+        jsvalue cons_0 → v273
+        jsvalue div v272 v273 → v274
+        jsvalue seq? v271 v274 → v275
+        jsvalue not v275 → v276
+        jsvalue assert v276
+
+        ; ((0 / 0) != (0 / 0))
+        jsvalue cons_0 → v277
+        jsvalue cons_0 → v278
+        jsvalue div v277 v278 → v279
+        jsvalue cons_0 → v280
+        jsvalue cons_0 → v281
+        jsvalue div v280 v281 → v282
+        jsvalue ne? v279 v282 → v283
+        jsvalue assert v283
+
+        ; ((0 / 0) !== (0 / 0))
+        jsvalue cons_0 → v284
+        jsvalue cons_0 → v285
+        jsvalue div v284 v285 → v286
+        jsvalue cons_0 → v287
+        jsvalue cons_0 → v288
+        jsvalue div v287 v288 → v289
+        jsvalue sne? v286 v289 → v290
+        jsvalue assert v290
+
+        ; !((0 / 0) < (0 / 0))
+        jsvalue cons_0 → v291
+        jsvalue cons_0 → v292
+        jsvalue div v291 v292 → v293
+        jsvalue cons_0 → v294
+        jsvalue cons_0 → v295
+        jsvalue div v294 v295 → v296
+        jsvalue lt? v293 v296 → v297
+        jsvalue not v297 → v298
+        jsvalue assert v298
+
+        ; !((0 / 0) <= (0 / 0))
+        jsvalue cons_0 → v299
+        jsvalue cons_0 → v300
+        jsvalue div v299 v300 → v301
+        jsvalue cons_0 → v302
+        jsvalue cons_0 → v303
+        jsvalue div v302 v303 → v304
+        jsvalue le? v301 v304 → v305
+        jsvalue not v305 → v306
+        jsvalue assert v306
+
+        ; !((0 / 0) > (0 / 0))
+        jsvalue cons_0 → v307
+        jsvalue cons_0 → v308
+        jsvalue div v307 v308 → v309
+        jsvalue cons_0 → v310
+        jsvalue cons_0 → v311
+        jsvalue div v310 v311 → v312
+        jsvalue gt? v309 v312 → v313
+        jsvalue not v313 → v314
+        jsvalue assert v314
+
+        ; !((0 / 0) >= (0 / 0))
+        jsvalue cons_0 → v315
+        jsvalue cons_0 → v316
+        jsvalue div v315 v316 → v317
+        jsvalue cons_0 → v318
+        jsvalue cons_0 → v319
+        jsvalue div v318 v319 → v320
+        jsvalue ge? v317 v320 → v321
+        jsvalue not v321 → v322
+        jsvalue assert v322
+
+        ; !((0 / 0) < 1)
+        jsvalue cons_0 → v323
+        jsvalue cons_0 → v324
+        jsvalue div v323 v324 → v325
+        jsvalue cons_1 → v326
+        jsvalue lt? v325 v326 → v327
+        jsvalue not v327 → v328
+        jsvalue assert v328
+
+        ; !(1 > (0 / 0))
+        jsvalue cons_1 → v329
+        jsvalue cons_0 → v330
+        jsvalue cons_0 → v331
+        jsvalue div v330 v331 → v332
+        jsvalue gt? v329 v332 → v333
+        jsvalue not v333 → v334
+        jsvalue assert v334
+
+        ; !((0 / 0) == 0)
+        jsvalue cons_0 → v335
+        jsvalue cons_0 → v336
+        jsvalue div v335 v336 → v337
+        jsvalue cons_0 → v338
+        jsvalue eq? v337 v338 → v339
+        jsvalue not v339 → v340
+        jsvalue assert v340
+    )
+)

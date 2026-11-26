@@ -1,0 +1,26 @@
+; The entry point may also be called __toplevel__::run instead of main::run
+; (that is the name js2ct gives to a script's top-level statements). Here
+; __toplevel__ is the only entry and it calls a helper structure, so this
+; checks both that the alternative name is found and that it runs to the end.
+
+structure helper
+(
+    double = λ x → out
+    (
+        jsvalue dup x → x1 x2
+        jsvalue add x1 x2 → out
+    )
+)
+
+structure __toplevel__
+(
+    run = λ
+    (
+        helper double → ref
+        jsvalue cons_21 → v
+        f_j_j call ref v → r
+        jsvalue cons_42 → expect
+        jsvalue seq? r expect → ok
+        jsvalue assert ok
+    )
+)

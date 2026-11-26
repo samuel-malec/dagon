@@ -1,0 +1,12 @@
+; expect-error: unresolved instruction: main::nosuch
+; The structure exists, but it has no function (or builtin binding)
+; called 'nosuch'.
+
+structure main
+(
+    run = λ
+    (
+        main nosuch → ref
+        f__j call ref → r
+    )
+)

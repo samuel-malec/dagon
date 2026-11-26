@@ -1,0 +1,15 @@
+; expect-error: jsvalue already defined: "jsvalue"
+; 'jsvalue' is also a structure of builtins.ct; a program cannot redefine it.
+
+structure jsvalue
+(
+)
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → ok
+        jsvalue assert ok
+    )
+)

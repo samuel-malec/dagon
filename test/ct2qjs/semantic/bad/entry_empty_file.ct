@@ -1,0 +1,3 @@
+; expect-error: no functions to compile
+; A file that contains nothing but comments defines no function at all.
+

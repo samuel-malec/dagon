@@ -1,0 +1,14 @@
+; expect-error: type already defined: "thing"
+; The same type name is declared twice.
+
+type thing
+type thing
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → ok
+        jsvalue assert ok
+    )
+)

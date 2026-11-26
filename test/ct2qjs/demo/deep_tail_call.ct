@@ -1,0 +1,115 @@
+; A self-recursive function with exactly one tail-call site, 1,000,000 calls
+; deep, written directly in .ct in the shape js2ct generates for
+;
+;   function countDown(n, acc) {
+;       if (n === 0) { return acc; }
+;       return countDown(n - 1, acc + 1);
+;   }
+;
+; Here the function 'run' is its own dispatcher: it picks 'stop' or 'step',
+; and 'step' calls 'run' again in tail position. ct2qjs merges that into a
+; native goto loop (constant stack); without the merge the recursion would
+; overflow the stack long before 1,000,000 levels. ct2qjs-level counterpart
+; of test/js2ct/e2e/deep_tail_recursion.js.
+
+structure countDown
+(
+    stop = λ n acc → out
+    (
+        jsvalue drop n
+        jsvalue move acc → out
+    )
+
+    step = λ n acc → out
+    (
+        jsvalue cons_1 → one
+        jsvalue sub n one → nnext
+        jsvalue cons_1 → one2
+        jsvalue add acc one2 → anext
+
+        countDown run → self
+        f_jj_j call self nnext anext → out
+    )
+
+    frame = λ A B n acc → out
+    (
+        jsvalue dup n   → n_1 n_2
+        jsvalue dup acc → a_1 a_2
+
+        f_jj_j call A n_1 a_1 → p1
+        f_jj_j call B n_2 a_2 → p2
+        jsvalue join p1 p2 → out
+    )
+
+    run = λ n acc → out
+    (
+        jsvalue dup n → n1 n2
+        jsvalue cons_0 → zero
+        jsvalue seq? n1 zero → done
+
+        jsvalue dup done  → done1 done2
+        jsvalue not done2 → not_done
+
+        countDown stop  → stop_ref
+        countDown step  → step_ref
+        countDown frame → frame_ref
+
+        f_jj_j opt done1 stop_ref → alt1
+        f_jj_j opt not_done step_ref → alt2
+        f_jj_j join alt1 alt2 frame_ref → cont
+
+        f_jj_j call cont n2 acc → out
+    )
+)
+
+; a plain (non-recursive) caller of the recursive function
+structure wrapper
+(
+    run = λ n → out
+    (
+        jsvalue cons_0 → acc0
+        countDown run → f
+        f_jj_j call f n acc0 → out
+    )
+)
+
+structure main
+(
+    run = λ
+    (
+        ; n = 0 returns the accumulator straight away
+        jsvalue cons_0 → n0
+        jsvalue cons_7 → a0
+        countDown run → c0
+        f_jj_j call c0 n0 a0 → r0
+        jsvalue cons_7 → e0
+        jsvalue seq? r0 e0 → ok0
+        jsvalue assert ok0
+
+        ; n = 3 with accumulator 10
+        jsvalue cons_3 → n1
+        jsvalue cons_10 → a1
+        countDown run → c1
+        f_jj_j call c1 n1 a1 → r1
+        jsvalue cons_13 → e1
+        jsvalue seq? r1 e1 → ok1
+        jsvalue assert ok1
+
+        ; one million levels, called directly
+        jsvalue cons_1000000 → n2
+        jsvalue cons_0 → a2
+        countDown run → c2
+        f_jj_j call c2 n2 a2 → r2
+        jsvalue cons_1000000 → e2
+        jsvalue seq? r2 e2 → ok2
+        jsvalue assert ok2
+
+        ; one million levels, through the non-recursive wrapper
+        jsvalue cons_1000000 → n3
+        wrapper run → w
+        f_j_j call w n3 → r3
+        jsvalue cons_1000000 → e3
+        jsvalue seq? r3 e3 → ok3
+        jsvalue assert ok3
+    )
+)

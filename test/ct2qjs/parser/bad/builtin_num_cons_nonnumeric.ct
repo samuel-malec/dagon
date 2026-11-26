@@ -1,0 +1,8 @@
+structure main
+(
+    run = λ
+    (
+        num cons_true → a
+        num drop a
+    )
+)

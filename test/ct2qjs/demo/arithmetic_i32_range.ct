@@ -1,0 +1,114 @@
+; The i32-only literal encoding must not limit computed values: results that
+; leave the i32 range have to turn into doubles instead of wrapping around.
+; cons_2147483647 (INT32_MAX) is the largest literal ct2qjs accepts.
+
+structure main
+(
+    run = λ
+    (
+        ; ((2147483647 + 0) === 2147483647)   -- the largest literal round-trips
+        jsvalue cons_2147483647 → v1
+        jsvalue cons_0 → v2
+        jsvalue add v1 v2 → v3
+        jsvalue cons_2147483647 → v4
+        jsvalue seq? v3 v4 → v5
+        jsvalue assert v5
+
+        ; ((2147483647 + 1) > 2147483647)   -- INT32_MAX + 1 does not wrap
+        jsvalue cons_2147483647 → v6
+        jsvalue cons_1 → v7
+        jsvalue add v6 v7 → v8
+        jsvalue cons_2147483647 → v9
+        jsvalue gt? v8 v9 → v10
+        jsvalue assert v10
+
+        ; (((2147483647 + 1) - 2147483647) === 1)
+        jsvalue cons_2147483647 → v11
+        jsvalue cons_1 → v12
+        jsvalue add v11 v12 → v13
+        jsvalue cons_2147483647 → v14
+        jsvalue sub v13 v14 → v15
+        jsvalue cons_1 → v16
+        jsvalue seq? v15 v16 → v17
+        jsvalue assert v17
+
+        ; ((((-2147483647) - 1) - 1) < ((-2147483647) - 1))   -- INT32_MIN - 1 does not wrap
+        jsvalue cons_2147483647 → v18
+        jsvalue neg v18 → v19
+        jsvalue cons_1 → v20
+        jsvalue sub v19 v20 → v21
+        jsvalue cons_1 → v22
+        jsvalue sub v21 v22 → v23
+        jsvalue cons_2147483647 → v24
+        jsvalue neg v24 → v25
+        jsvalue cons_1 → v26
+        jsvalue sub v25 v26 → v27
+        jsvalue lt? v23 v27 → v28
+        jsvalue assert v28
+
+        ; ((46341 * 46341) > 2147483647)   -- 46341^2 = 2147488281
+        jsvalue cons_46341 → v29
+        jsvalue cons_46341 → v30
+        jsvalue mul v29 v30 → v31
+        jsvalue cons_2147483647 → v32
+        jsvalue gt? v31 v32 → v33
+        jsvalue assert v33
+
+        ; (((65536 * 65536) / 65536) === 65536)   -- 2^32 / 2^16
+        jsvalue cons_65536 → v34
+        jsvalue cons_65536 → v35
+        jsvalue mul v34 v35 → v36
+        jsvalue cons_65536 → v37
+        jsvalue div v36 v37 → v38
+        jsvalue cons_65536 → v39
+        jsvalue seq? v38 v39 → v40
+        jsvalue assert v40
+
+        ; (((2147483647 + 2147483647) / 2) === 2147483647)
+        jsvalue cons_2147483647 → v41
+        jsvalue cons_2147483647 → v42
+        jsvalue add v41 v42 → v43
+        jsvalue cons_2 → v44
+        jsvalue div v43 v44 → v45
+        jsvalue cons_2147483647 → v46
+        jsvalue seq? v45 v46 → v47
+        jsvalue assert v47
+
+        ; ((-(-2147483647)) === 2147483647)
+        jsvalue cons_2147483647 → v48
+        jsvalue neg v48 → v49
+        jsvalue neg v49 → v50
+        jsvalue cons_2147483647 → v51
+        jsvalue seq? v50 v51 → v52
+        jsvalue assert v52
+
+        ; ((-2147483647) < 0)
+        jsvalue cons_2147483647 → v53
+        jsvalue neg v53 → v54
+        jsvalue cons_0 → v55
+        jsvalue lt? v54 v55 → v56
+        jsvalue assert v56
+
+        ; (((-2147483647) - (-2147483647)) === 0)
+        jsvalue cons_2147483647 → v57
+        jsvalue neg v57 → v58
+        jsvalue cons_2147483647 → v59
+        jsvalue neg v59 → v60
+        jsvalue sub v58 v60 → v61
+        jsvalue cons_0 → v62
+        jsvalue seq? v61 v62 → v63
+        jsvalue assert v63
+
+        ; (((46341 * 46341) - (46341 * 46340)) === 46341)
+        jsvalue cons_46341 → v64
+        jsvalue cons_46341 → v65
+        jsvalue mul v64 v65 → v66
+        jsvalue cons_46341 → v67
+        jsvalue cons_46340 → v68
+        jsvalue mul v67 v68 → v69
+        jsvalue sub v66 v69 → v70
+        jsvalue cons_46341 → v71
+        jsvalue seq? v70 v71 → v72
+        jsvalue assert v72
+    )
+)

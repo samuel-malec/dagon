@@ -1,0 +1,20 @@
+; expect-error: f__j::opt: expects exactly 2 inputs (cond, fn ref) and 1 output, got 3 and 1
+; 'opt' takes exactly a condition and a function reference; a third
+; operand is an error.
+
+structure main
+(
+    run = λ
+    (
+        main callee → ref
+        jsvalue cons_1 → c
+        jsvalue cons_2 → d
+        f__j opt c ref d → r
+    )
+
+    callee = λ
+    (
+        jsvalue cons_1 → x
+        jsvalue drop x
+    )
+)

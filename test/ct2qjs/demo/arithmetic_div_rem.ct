@@ -1,0 +1,239 @@
+; div/rem edge cases: no integer truncation, the sign rules of %, and the
+; special values produced by zero divisors (Infinity, -Infinity, NaN, -0).
+; arithmetic.ct only covers the exact-division / positive-operand case.
+
+structure main
+(
+    run = λ
+    (
+        ; --- div: results are not truncated to integers ---
+        ; (((7 / 2) * 2) === 7)   -- 7/2 is 3.5
+        jsvalue cons_7 → v1
+        jsvalue cons_2 → v2
+        jsvalue div v1 v2 → v3
+        jsvalue cons_2 → v4
+        jsvalue mul v3 v4 → v5
+        jsvalue cons_7 → v6
+        jsvalue seq? v5 v6 → v7
+        jsvalue assert v7
+
+        ; ((7 / 2) > 3)
+        jsvalue cons_7 → v8
+        jsvalue cons_2 → v9
+        jsvalue div v8 v9 → v10
+        jsvalue cons_3 → v11
+        jsvalue gt? v10 v11 → v12
+        jsvalue assert v12
+
+        ; ((7 / 2) < 4)
+        jsvalue cons_7 → v13
+        jsvalue cons_2 → v14
+        jsvalue div v13 v14 → v15
+        jsvalue cons_4 → v16
+        jsvalue lt? v15 v16 → v17
+        jsvalue assert v17
+
+        ; (((-9) / 3) === (-3))
+        jsvalue cons_9 → v18
+        jsvalue neg v18 → v19
+        jsvalue cons_3 → v20
+        jsvalue div v19 v20 → v21
+        jsvalue cons_3 → v22
+        jsvalue neg v22 → v23
+        jsvalue seq? v21 v23 → v24
+        jsvalue assert v24
+
+        ; (((1 / 4) * 4) === 1)
+        jsvalue cons_1 → v25
+        jsvalue cons_4 → v26
+        jsvalue div v25 v26 → v27
+        jsvalue cons_4 → v28
+        jsvalue mul v27 v28 → v29
+        jsvalue cons_1 → v30
+        jsvalue seq? v29 v30 → v31
+        jsvalue assert v31
+
+        ; (((-7) / 2) < (-3))   -- -3.5 < -3
+        jsvalue cons_7 → v32
+        jsvalue neg v32 → v33
+        jsvalue cons_2 → v34
+        jsvalue div v33 v34 → v35
+        jsvalue cons_3 → v36
+        jsvalue neg v36 → v37
+        jsvalue lt? v35 v37 → v38
+        jsvalue assert v38
+
+        ; ((20 / 4) === 5)
+        jsvalue cons_20 → v39
+        jsvalue cons_4 → v40
+        jsvalue div v39 v40 → v41
+        jsvalue cons_5 → v42
+        jsvalue seq? v41 v42 → v43
+        jsvalue assert v43
+
+        ; --- div by zero ---
+        ; ((1 / 0) > 2147483647)   -- Infinity
+        jsvalue cons_1 → v44
+        jsvalue cons_0 → v45
+        jsvalue div v44 v45 → v46
+        jsvalue cons_2147483647 → v47
+        jsvalue gt? v46 v47 → v48
+        jsvalue assert v48
+
+        ; (((-1) / 0) < (-2147483647))   -- -Infinity
+        jsvalue cons_1 → v49
+        jsvalue neg v49 → v50
+        jsvalue cons_0 → v51
+        jsvalue div v50 v51 → v52
+        jsvalue cons_2147483647 → v53
+        jsvalue neg v53 → v54
+        jsvalue lt? v52 v54 → v55
+        jsvalue assert v55
+
+        ; ((0 / 0) !== (0 / 0))   -- NaN !== NaN
+        jsvalue cons_0 → v56
+        jsvalue cons_0 → v57
+        jsvalue div v56 v57 → v58
+        jsvalue cons_0 → v59
+        jsvalue cons_0 → v60
+        jsvalue div v59 v60 → v61
+        jsvalue sne? v58 v61 → v62
+        jsvalue assert v62
+
+        ; !((0 / 0) === (0 / 0))
+        jsvalue cons_0 → v63
+        jsvalue cons_0 → v64
+        jsvalue div v63 v64 → v65
+        jsvalue cons_0 → v66
+        jsvalue cons_0 → v67
+        jsvalue div v66 v67 → v68
+        jsvalue seq? v65 v68 → v69
+        jsvalue not v69 → v70
+        jsvalue assert v70
+
+        ; !((0 / 0) == (0 / 0))   -- NaN == NaN is false
+        jsvalue cons_0 → v71
+        jsvalue cons_0 → v72
+        jsvalue div v71 v72 → v73
+        jsvalue cons_0 → v74
+        jsvalue cons_0 → v75
+        jsvalue div v74 v75 → v76
+        jsvalue eq? v73 v76 → v77
+        jsvalue not v77 → v78
+        jsvalue assert v78
+
+        ; ((0 / 0) != (0 / 0))
+        jsvalue cons_0 → v79
+        jsvalue cons_0 → v80
+        jsvalue div v79 v80 → v81
+        jsvalue cons_0 → v82
+        jsvalue cons_0 → v83
+        jsvalue div v82 v83 → v84
+        jsvalue ne? v81 v84 → v85
+        jsvalue assert v85
+
+        ; ((1 / 0) > 0)
+        jsvalue cons_1 → v86
+        jsvalue cons_0 → v87
+        jsvalue div v86 v87 → v88
+        jsvalue cons_0 → v89
+        jsvalue gt? v88 v89 → v90
+        jsvalue assert v90
+
+        ; --- rem: the result takes the sign of the dividend ---
+        ; ((7 % 3) === 1)
+        jsvalue cons_7 → v91
+        jsvalue cons_3 → v92
+        jsvalue rem v91 v92 → v93
+        jsvalue cons_1 → v94
+        jsvalue seq? v93 v94 → v95
+        jsvalue assert v95
+
+        ; (((-7) % 3) === (-1))
+        jsvalue cons_7 → v96
+        jsvalue neg v96 → v97
+        jsvalue cons_3 → v98
+        jsvalue rem v97 v98 → v99
+        jsvalue cons_1 → v100
+        jsvalue neg v100 → v101
+        jsvalue seq? v99 v101 → v102
+        jsvalue assert v102
+
+        ; ((7 % (-3)) === 1)
+        jsvalue cons_7 → v103
+        jsvalue cons_3 → v104
+        jsvalue neg v104 → v105
+        jsvalue rem v103 v105 → v106
+        jsvalue cons_1 → v107
+        jsvalue seq? v106 v107 → v108
+        jsvalue assert v108
+
+        ; (((-7) % (-3)) === (-1))
+        jsvalue cons_7 → v109
+        jsvalue neg v109 → v110
+        jsvalue cons_3 → v111
+        jsvalue neg v111 → v112
+        jsvalue rem v110 v112 → v113
+        jsvalue cons_1 → v114
+        jsvalue neg v114 → v115
+        jsvalue seq? v113 v115 → v116
+        jsvalue assert v116
+
+        ; ((6 % 3) === 0)
+        jsvalue cons_6 → v117
+        jsvalue cons_3 → v118
+        jsvalue rem v117 v118 → v119
+        jsvalue cons_0 → v120
+        jsvalue seq? v119 v120 → v121
+        jsvalue assert v121
+
+        ; ((3 % 7) === 3)   -- dividend smaller than divisor
+        jsvalue cons_3 → v122
+        jsvalue cons_7 → v123
+        jsvalue rem v122 v123 → v124
+        jsvalue cons_3 → v125
+        jsvalue seq? v124 v125 → v126
+        jsvalue assert v126
+
+        ; ((0 % 5) === 0)
+        jsvalue cons_0 → v127
+        jsvalue cons_5 → v128
+        jsvalue rem v127 v128 → v129
+        jsvalue cons_0 → v130
+        jsvalue seq? v129 v130 → v131
+        jsvalue assert v131
+
+        ; ((((11 / 2) % 2) * 2) === 3)   -- 5.5 % 2 is 1.5
+        jsvalue cons_11 → v132
+        jsvalue cons_2 → v133
+        jsvalue div v132 v133 → v134
+        jsvalue cons_2 → v135
+        jsvalue rem v134 v135 → v136
+        jsvalue cons_2 → v137
+        jsvalue mul v136 v137 → v138
+        jsvalue cons_3 → v139
+        jsvalue seq? v138 v139 → v140
+        jsvalue assert v140
+
+        ; ((5 % 0) !== (5 % 0))   -- x % 0 is NaN
+        jsvalue cons_5 → v141
+        jsvalue cons_0 → v142
+        jsvalue rem v141 v142 → v143
+        jsvalue cons_5 → v144
+        jsvalue cons_0 → v145
+        jsvalue rem v144 v145 → v146
+        jsvalue sne? v143 v146 → v147
+        jsvalue assert v147
+
+        ; ((1 / ((-6) % 3)) < 0)   -- -6 % 3 is -0, keeping the dividend's sign
+        jsvalue cons_1 → v148
+        jsvalue cons_6 → v149
+        jsvalue neg v149 → v150
+        jsvalue cons_3 → v151
+        jsvalue rem v150 v151 → v152
+        jsvalue div v148 v152 → v153
+        jsvalue cons_0 → v154
+        jsvalue lt? v153 v154 → v155
+        jsvalue assert v155
+    )
+)

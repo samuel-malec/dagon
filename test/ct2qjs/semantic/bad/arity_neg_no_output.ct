@@ -1,0 +1,14 @@
+; expect-error: jsvalue::neg: expects 1 input(s) and 1 output(s) per its declared signature, got 1 and 0
+; Operand-count check against the operation's declared signature
+; (prelude.ct): an operator whose result is not bound to any name.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue cons_2 → a2
+        jsvalue cons_3 → a3
+        jsvalue neg a
+    )
+)

@@ -1,0 +1,11 @@
+; expect-error: argument of cons_ is not a number
+; 'cons_' with nothing after the underscore has no number to encode.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_ → a
+        jsvalue drop a
+    )
+)
