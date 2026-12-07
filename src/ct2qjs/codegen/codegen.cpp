@@ -142,6 +142,30 @@ namespace qthu::ct2qjs {
             return;
         }
 
+        // bot is `undefined`: the identity of qjs_val_join, and what fn_opt yields for a false condition
+        if (name == "qjs_val_bot") {
+            builder.add_instr(as::undefined_());
+            builder.add_instr(as::put_loc_(insn.slots_out[0]));
+            return;
+        }
+
+        if (name == "qjs_val_is_undef") {
+            get1(insn);
+            builder.add_instr(as::is_undefined_());
+            builder.add_instr(as::put_loc_(insn.slots_out[0]));
+            return;
+        }
+
+        if (name == "qjs_val_is_num" || name == "qjs_val_is_bool" || name == "qjs_val_is_str") {
+            const char *type = name == "qjs_val_is_num" ? "number" : name == "qjs_val_is_bool" ? "boolean" : "string";
+            get1(insn);
+            builder.add_instr(as::typeof_());
+            builder.add_instr(as::push_atom_value_(static_cast<int32_t>(register_atom(type))));
+            builder.add_instr(as::strict_eq_());
+            builder.add_instr(as::put_loc_(insn.slots_out[0]));
+            return;
+        }
+
         if (name == "qjs_val_add") {
             binary_insn(insn, as::add_());
             return;
@@ -223,7 +247,7 @@ namespace qthu::ct2qjs {
 
         if (name == "qjs_val_ashr") {
             get2(insn);
-            builder.add_instr(as::shr_());
+            builder.add_instr(as::sar_());
             builder.add_instr(as::put_loc_(insn.slots_out[0]));
             return;
         }

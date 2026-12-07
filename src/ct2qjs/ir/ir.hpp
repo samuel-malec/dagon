@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <iostream>
 #include <limits>
@@ -221,19 +223,41 @@ namespace qthu::ct2qjs {
             return std::nullopt;
         }
 
-        void validate_arity(const insn_t &insn, size_t expected_in, size_t expected_out) {
+        void validate_arity(const insn_t &insn, size_t expected_in, size_t expected_out,
+                            std::string_view contract = "its declared signature") {
             if (insn.in.size() == expected_in && insn.out.size() == expected_out)
                 return;
 
             throw std::runtime_error(
                 std::string(st.name_of(insn.structure)) + "::" + std::string(st.name_of(insn.operation)) +
                 ": expects " + std::to_string(expected_in) + " input(s) and " +
-                std::to_string(expected_out) + " output(s) per its declared signature, got " +
+                std::to_string(expected_out) + " output(s) per " + std::string(contract) + ", got " +
                 std::to_string(insn.in.size()) + " and " + std::to_string(insn.out.size()));
         }
 
+        // Declared in builtins.ct, but with no defined meaning on QuickJS. (`opt` is not listed: classify()
+        // resolves it structurally, by operation name, before any builtin lookup.)
+        static bool is_unsupported_builtin(std::string_view builtin) {
+            static constexpr std::string_view unsupported[] = {
+                "qjs_val_top", "qjs_val_tag_of", "qjs_val_is_obj", "qjs_val_box_num", "qjs_val_unbox_num",
+                "qjs_val_cons", "qjs_num_top", "qjs_num_cons", "qjs_jsbool_top",
+            };
+            return std::ranges::find(unsupported, builtin) != std::end(unsupported);
+        }
+
+        // num and jsbool values are plain JS values at runtime, so their ops reuse jsvalue's codegen.
+        atom runtime_builtin(atom builtin) {
+            const std::string name{st.name_of(builtin)};
+            for (const std::string_view prefix: {"qjs_num_", "qjs_jsbool_"})
+                if (name.starts_with(prefix))
+                    return st.get("qjs_val_" + name.substr(prefix.size()));
+            return builtin;
+        }
+
         resolved_insn classify(const insn_t &insn) {
-            auto op_name = st.name_of(insn.operation);
+            // owned copies: st.get() below may reallocate the symbol table's name storage
+            const std::string op_name{st.name_of(insn.operation)};
+            const std::string stru_name{st.name_of(insn.structure)};
             if (op_name == "call") {
                 if (insn.in.empty() || insn.out.size() != 1)
                     throw std::runtime_error(
@@ -287,23 +311,36 @@ namespace qthu::ct2qjs {
 
             insn_key key{insn.structure, insn.operation};
 
-            if (op_name.starts_with("cons_") && st.name_of(insn.structure) == "jsvalue") {
+            const bool num_literal = op_name.size() > 5 && op_name.starts_with("cons_") &&
+                                     std::ranges::all_of(op_name.substr(5), [](unsigned char c) {
+                                         return std::isdigit(c);
+                                     });
+            if (op_name.starts_with("cons_") && (stru_name == "jsvalue" || (stru_name == "num" && num_literal))) {
                 std::string builtin_name = "qjs_val_";
-                builtin_name += st.name_of(key.op);
+                builtin_name += op_name;
                 auto atom = st.get(builtin_name);
                 builtins[key] = atom;
             }
 
             if (auto it = builtins.find(key); it != builtins.end()) {
+                const std::string builtin_name{st.name_of(it->second)};
+                if (is_unsupported_builtin(builtin_name))
+                    throw std::runtime_error(
+                        "operation `" + stru_name + "::" + op_name + "` (builtin " + builtin_name +
+                        ") is not supported by the QuickJS backend");
+
                 atom sig_op = op_name.starts_with("cons_") ? st.get("cons") : insn.operation;
                 if (auto expected = declared_arity(insn.structure, sig_op))
                     validate_arity(insn, expected->first, expected->second);
+                else if (builtin_name == "qjs_val_is_undef" || builtin_name == "qjs_val_is_num" ||
+                         builtin_name == "qjs_val_is_bool" || builtin_name == "qjs_val_is_str")
+                    validate_arity(insn, 1, 1, "its builtin contract (value -> bool)");
 
                 return resolved_insn{
                     resolved_insn::kind_t::builtin,
                     insn.structure,
                     insn.operation,
-                    it->second,
+                    runtime_builtin(it->second),
                     std::numeric_limits<uint32_t>::max(),
                     insn.in,
                     insn.out,
