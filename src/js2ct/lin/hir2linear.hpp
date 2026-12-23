@@ -64,6 +64,20 @@ namespace qthu::js2ct::lin {
             return sema::binding_id{next_synth_binding++};
         }
 
+        // the lexer has already rejected every escape not listed here
+        static std::string unescape(std::string_view text) {
+            std::string res;
+            for (size_t i = 0; i < text.size(); ++i) {
+                if (text[i] != '\\') {
+                    res.push_back(text[i]);
+                    continue;
+                }
+                const char c = text[++i];
+                res.push_back(c == 'n' ? '\n' : c == 't' ? '\t' : c == 'r' ? '\r' : c);
+            }
+            return res;
+        }
+
         static bool instr_always_returns(const instr &i) {
             if (std::holds_alternative<ret_data>(i.data))
                 return true;
@@ -89,7 +103,7 @@ namespace qthu::js2ct::lin {
                                   [ & ](const hir::expr::str_lit &lit) -> argument {
                                       value target = vn.fresh();
                                       sink.push_back(instr{
-                                          str_cons_data{.str = std::string(lit.value), .target = target}
+                                          str_cons_data{.str = unescape(lit.value), .target = target}
                                       });
                                       return target;
                                   },
@@ -157,7 +171,7 @@ namespace qthu::js2ct::lin {
 
                                       for (auto &[key, val_id]: ol.props) {
                                           value key_val = vn.fresh();
-                                          sink.push_back(instr{str_cons_data{std::string(key), key_val}});
+                                          sink.push_back(instr{str_cons_data{unescape(key), key_val}});
                                           argument val = lower_expr(sink, env, val_id);
                                           value next_obj = vn.fresh();
                                           sink.push_back(instr{set_data{obj, key_val, val, next_obj}});

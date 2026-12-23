@@ -30,11 +30,20 @@ namespace qthu::js2ct {
             return;
         }
 
-        // string literal (no escape-sequence support, matching ct2qjs's lexer)
+        // string literal; the escapes are translated in hir2linear, once the text is copied out of the source
         if (sv[0] == '"') {
             int end = 1;
-            while (end < sv.size() && sv[end] != '"')
+            while (end < sv.size() && sv[end] != '"') {
+                if (sv[end] == '\\') {
+                    ++end;
+                    // a .ct string cannot contain a quote, so \" has no translation
+                    if (end >= sv.size() || std::string_view("ntr\\'").find(sv[end]) == sv_t::npos)
+                        throw std::runtime_error(std::format(
+                            "unsupported escape sequence in string literal at file: '{}', Ln {}, Col {}",
+                            loc.doc->name, loc.line, loc.col));
+                }
                 ++end;
+            }
 
             if (end >= sv.size())
                 throw std::runtime_error(std::format(
