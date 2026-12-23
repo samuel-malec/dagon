@@ -1,0 +1,11 @@
+; expect-error: argument of cons_ is not a number
+; Used to be read as 12.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_12abc → a
+        jsvalue drop a
+    )
+)

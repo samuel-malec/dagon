@@ -1,0 +1,55 @@
+; Strings outside ASCII: length counts UTF-16 units, as in JavaScript.
+
+string "length"
+string "é"
+string "čaj €"
+string "a😀"
+string "č"
+string "aj €"
+string "naïve"
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_str_1 → s1
+        jsvalue cons_str_0 → k1
+        jsvalue get s1 k1 → l1
+        jsvalue cons_1 → n1
+        jsvalue seq? l1 n1 → ok1
+        jsvalue assert ok1
+
+        jsvalue cons_str_2 → s2
+        jsvalue cons_str_0 → k2
+        jsvalue get s2 k2 → l2
+        jsvalue cons_5 → n2
+        jsvalue seq? l2 n2 → ok2
+        jsvalue assert ok2
+
+        jsvalue cons_str_3 → s3
+        jsvalue cons_str_0 → k3
+        jsvalue get s3 k3 → l3
+        jsvalue cons_3 → n3
+        jsvalue seq? l3 n3 → ok3
+        jsvalue assert ok3
+
+        jsvalue cons_str_6 → s4
+        jsvalue cons_str_0 → k4
+        jsvalue get s4 k4 → l4
+        jsvalue cons_5 → n4
+        jsvalue seq? l4 n4 → ok4
+        jsvalue assert ok4
+
+        jsvalue cons_str_4 → a5
+        jsvalue cons_str_5 → b5
+        jsvalue add a5 b5 → c5
+        jsvalue cons_str_2 → d5         ; "č" + "aj €" === "čaj €"
+        jsvalue seq? c5 d5 → ok5
+        jsvalue assert ok5
+
+        jsvalue cons_str_1 → a6
+        jsvalue cons_str_4 → b6
+        jsvalue sne? a6 b6 → ok6
+        jsvalue assert ok6
+    )
+)

@@ -1,4 +1,4 @@
-structure jsvalue : arithmetic[ jsvalue, stck, bool ], bitwise[ jsvalue ]
+structure jsvalue : arithmetic[ jsvalue, stck, bool ], bitwise[ jsvalue ], runtime[ jsvalue, bool ]
 (
     dup    = qjs_val_dup
     drop   = qjs_val_drop

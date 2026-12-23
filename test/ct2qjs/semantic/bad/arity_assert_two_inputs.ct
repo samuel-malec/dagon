@@ -1,0 +1,12 @@
+; expect-error: jsvalue::assert: expects 1 input(s) and 0 output(s) per its declared signature, got 2 and 0
+; The second condition used to be ignored, so this passed although b is false.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue cons_0 → b
+        jsvalue assert a b
+    )
+)

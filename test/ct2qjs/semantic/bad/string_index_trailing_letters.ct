@@ -1,0 +1,13 @@
+; expect-error: invalid string-pool index
+; Used to be read as index 0.
+
+string "only"
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_str_0abc → a
+        jsvalue drop a
+    )
+)

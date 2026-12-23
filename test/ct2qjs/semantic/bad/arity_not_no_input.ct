@@ -1,0 +1,11 @@
+; expect-error: jsvalue::not: expects 1 input(s) and 1 output(s) per its declared signature, got 0 and 1
+; Used to crash the compiler: the operand was read without being there.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue not → c
+        jsvalue drop c
+    )
+)

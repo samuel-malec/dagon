@@ -1,0 +1,17 @@
+; expect-error: plus already defined in this structure
+; One name cannot be both a builtin binding and a function.
+
+structure main
+(
+    plus = qjs_val_add
+    plus = λ a b → c
+    (
+        jsvalue sub a b → c
+    )
+
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue assert a
+    )
+)

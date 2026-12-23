@@ -103,6 +103,14 @@ namespace qthu::ct2qjs {
         }
 
         if (name == "qjs_val_pop") {
+            // the outputs may share a slot with the input, so both stay on the stack until the end
+            auto empty_label = make_label();
+            auto end_label = make_label();
+
+            builder.add_instr(as::get_loc_(insn.slots_in[0]));
+            builder.add_instr(as::get_length_());
+            builder.add_instr(as::if_false_(empty_label));
+
             builder.add_instr(as::get_loc_(insn.slots_in[0]));
             builder.add_instr(as::get_length_());
             builder.add_instr(as::push_i32_(1));
@@ -118,6 +126,12 @@ namespace qthu::ct2qjs {
             builder.add_instr(as::get_loc_(insn.slots_in[0]));
             builder.add_instr(as::swap_());
             builder.add_instr(as::put_field_(bc::js_atom_length));
+            builder.add_instr(as::goto_(end_label));
+
+            builder.add_label(empty_label);
+            builder.add_instr(as::undefined_());
+
+            builder.add_label(end_label);
             builder.add_instr(as::get_loc_(insn.slots_in[0]));
             builder.add_instr(as::put_loc_(insn.slots_out[1]));
             builder.add_instr(as::put_loc_(insn.slots_out[0]));
@@ -307,7 +321,7 @@ namespace qthu::ct2qjs {
                 int index{};
                 auto [sptr, sec] = std::from_chars(suffix.data() + 4, suffix.data() + suffix.size(), index);
 
-                if (sec != std::errc() || index < 0 || static_cast<size_t>(index) >= ir.st.strings.size())
+                if (sec != std::errc() || sptr != suffix.data() + suffix.size() || index < 0 || static_cast<size_t>(index) >= ir.st.strings.size())
                     throw std::runtime_error(std::string(name) + ": invalid string-pool index");
 
                 uint32_t atom_index = register_atom(ir.st.strings[index]);
@@ -319,7 +333,7 @@ namespace qthu::ct2qjs {
             uint64_t result{};
             auto [ptr, ec] = std::from_chars(name.data() + offset, name.data() + name.size(), result);
 
-            if (ec == std::errc::invalid_argument)
+            if (ec == std::errc::invalid_argument || ptr != name.data() + name.size())
                 throw std::runtime_error(std::string(name) + std::string(" argument of cons_ is not a number"));
             if (ec == std::errc::result_out_of_range ||
                 result > static_cast<uint64_t>(std::numeric_limits<int32_t>::max()))

@@ -1,0 +1,13 @@
+; expect-error: jsvalue::not: expects 1 input(s) and 1 output(s) per its declared signature, got 1 and 2
+; The second result would never be written.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue not a → b c
+        jsvalue drop b
+        jsvalue drop c
+    )
+)
