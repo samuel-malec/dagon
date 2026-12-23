@@ -26,3 +26,4 @@ bin/
 debug/
 release/
 scripts/
+__pycache__/

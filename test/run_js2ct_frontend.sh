@@ -29,34 +29,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-find_bin()
-{
-    local name="$1"
-    local override="$2"
-
-    if [[ -n "$override" ]]; then
-        if [[ -x "$override" ]]; then
-            echo "$override"
-            return 0
-        fi
-        echo "error: $name override '$override' is not an executable file" >&2
-        return 1
-    fi
-
-    local candidate
-    for candidate in \
-        "$REPO_ROOT/cmake-build-debug/$name" \
-        "$REPO_ROOT/out/build/qthu/$name" \
-        "$REPO_ROOT/build/$name"
-    do
-        if [[ -x "$candidate" ]]; then
-            echo "$candidate"
-            return 0
-        fi
-    done
-
-    return 1
-}
+source "$SCRIPT_DIR/common.sh"
 
 JS2CT_BIN="$(find_bin js2ct "${JS2CT:-}")" || {
     echo "error: could not find a built 'js2ct' binary. Build it first, or point to it with JS2CT=/path/to/js2ct" >&2

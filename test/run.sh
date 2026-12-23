@@ -13,34 +13,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 TEST_DIR="$REPO_ROOT/test/ct2qjs/demo"
 PRELUDE_DIR="$REPO_ROOT/src/cthu_core/js_dial"
 
-find_bin()
-{
-    local name="$1"
-    local override="$2"
-
-    if [[ -n "$override" ]]; then
-        if [[ -x "$override" ]]; then
-            echo "$override"
-            return 0
-        fi
-        echo "error: $name override '$override' is not an executable file" >&2
-        return 1
-    fi
-
-    local candidate
-    for candidate in \
-        "$REPO_ROOT/cmake-build-debug/$name" \
-        "$REPO_ROOT/out/build/qthu/$name" \
-        "$REPO_ROOT/build/$name"
-    do
-        if [[ -x "$candidate" ]]; then
-            echo "$candidate"
-            return 0
-        fi
-    done
-
-    return 1
-}
+source "$SCRIPT_DIR/common.sh"
 
 CT2QJS_BIN="$(find_bin ct2qjs "${CT2QJS:-}")" || {
     echo "error: could not find a built 'ct2qjs' binary. Build it first, or point to it with CT2QJS=/path/to/ct2qjs" >&2
