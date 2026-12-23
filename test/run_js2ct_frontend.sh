@@ -67,16 +67,17 @@ pass=0
 fail=0
 fail_names=()
 
-# check_fixture <file> <expect: good|bad>
+# check_fixture <file> <expect: good|bad> [js2ct flags, default --parse-only]
 check_fixture()
 {
     local file="$1"
     local expect="$2"
+    local flags="${3---parse-only}"
     local name
     name="$(basename "$file")"
 
     local out
-    out="$("$JS2CT_BIN" "$file" --parse-only -o /dev/null 2>&1)"
+    out="$("$JS2CT_BIN" "$file" $flags -o /dev/null 2>&1)"
     local status=$?
 
     local crashed=0
@@ -134,6 +135,12 @@ done
 echo "== parser/bad =="
 for f in "$REPO_ROOT"/test/js2ct/parser/bad/*.js; do
     check_fixture "$f" bad
+done
+
+# these parse, and are rejected by the semantic analysis
+echo "== sema/bad =="
+for f in "$REPO_ROOT"/test/js2ct/sema/bad/*.js; do
+    check_fixture "$f" bad ""
 done
 
 shopt -u nullglob

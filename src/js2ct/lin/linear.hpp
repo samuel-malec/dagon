@@ -113,12 +113,6 @@ namespace qthu::js2ct::lin {
         std::optional<argument> arg;
     };
 
-    struct brk_data {
-    };
-
-    struct cont_data {
-    };
-
     struct assert_data {
         argument arg;
     };
@@ -140,9 +134,7 @@ namespace qthu::js2ct::lin {
             cons_arr_data,
             set_data,
             ret_data,
-            assert_data,
-            brk_data,
-            cont_data>;
+            assert_data>;
         data_type data;
 
         void for_each_use(auto &&f) {

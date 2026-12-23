@@ -5,12 +5,15 @@
 #include "../frontend/ast.hpp"
 
 namespace qthu::js2ct::hir {
-    // How control can leave a statement.
+    // How control can leave a statement. `break` and `continue` count only when they
+    // target a loop outside the statement.
     struct exits {
         bool falls_through = true; // runs to its end and on to the next statement
         bool returns = false;
+        bool breaks = false;
+        bool continues = false;
 
-        bool any() const { return returns; }
+        bool any() const { return returns || breaks || continues; }
     };
 
     inline exits find_exits(const ast::stmt &s);
@@ -20,6 +23,8 @@ namespace qthu::js2ct::hir {
         for (const ast::stmt *s: stmts) {
             const exits e = find_exits(*s);
             res.returns |= e.returns;
+            res.breaks |= e.breaks;
+            res.continues |= e.continues;
             if (!e.falls_through) {
                 res.falls_through = false;
                 break;
@@ -40,8 +45,8 @@ namespace qthu::js2ct::hir {
 
         return std::visit(overloaded{
                               [](const ast::ret &) { return exits{.falls_through = false, .returns = true}; },
-                              [](const ast::brk &) { return exits{}; },
-                              [](const ast::cont &) { return exits{}; },
+                              [](const ast::brk &) { return exits{.falls_through = false, .breaks = true}; },
+                              [](const ast::cont &) { return exits{.falls_through = false, .continues = true}; },
                               [](const ast::block &b) { return find_exits(stmt_pointers(b.stmts)); },
                               [](const ast::if_stmt &i) {
                                   const exits t = find_exits(*i.then_branch);
@@ -49,6 +54,8 @@ namespace qthu::js2ct::hir {
                                   return exits{
                                       .falls_through = t.falls_through || f.falls_through,
                                       .returns = t.returns || f.returns,
+                                      .breaks = t.breaks || f.breaks,
+                                      .continues = t.continues || f.continues,
                                   };
                               },
                               [&](const ast::while_stmt &l) { return loop(*l.body); },

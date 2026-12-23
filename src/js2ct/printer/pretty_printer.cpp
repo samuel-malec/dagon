@@ -426,12 +426,6 @@ namespace qthu::js2ct::print {
                            }
                            out << '\n';
                        },
-                       [ & ](const lin::brk_data &) {
-                           out << "[ break ]\n";
-                       },
-                       [ & ](const lin::cont_data &) {
-                           out << "[ continue ]\n";
-                       },
                    }, i.data);
     }
 
@@ -614,14 +608,6 @@ namespace qthu::js2ct::print {
                                    print_hir_expr(out, fn, *st.value, depth);
                                }
                                out << ";\n";
-                           },
-                           [ & ](const hir::stmt::brk &) {
-                               print_indent(out, depth);
-                               out << "[brk] break;\n";
-                           },
-                           [ & ](const hir::stmt::cont &) {
-                               print_indent(out, depth);
-                               out << "[cont] continue;\n";
                            },
                            [ & ](const hir::stmt::assert_stmt &st) {
                                print_indent(out, depth);

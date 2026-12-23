@@ -152,6 +152,8 @@ namespace qthu::js2ct::sema {
                 auto &curr_scope = get_scope(curr_scope_id.value());
                 if (curr_scope.category == scope::kind::loop)
                     return true;
+                if (curr_scope.category == scope::kind::function)
+                    return false; // a loop around the function's declaration does not count
                 curr_scope_id = curr_scope.parent;
             }
 
@@ -534,7 +536,7 @@ namespace qthu::js2ct::sema {
                            },
                            [ & ](ast::cont &) {
                                if (!is_in_loop(curr_scope))
-                                   error(s.loc, "'continue' statement not within a statemnt");
+                                   error(s.loc, "'continue' statement not within a loop");
                            },
                        }, s.data);
         }

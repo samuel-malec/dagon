@@ -364,10 +364,6 @@ namespace qthu::js2ct::cthu {
                                        outer_call_args.push_back(p);
                                    emit(curr_fn, fsig, "call", outer_call_args, outs);
                                },
-                               [ & ](lin::brk_data &) {
-                               },
-                               [ & ](lin::cont_data &) {
-                               },
                            }, i.data);
             }
 

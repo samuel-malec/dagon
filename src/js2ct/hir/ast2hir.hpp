@@ -15,9 +15,10 @@ namespace qthu::js2ct::hir {
     struct lowerer {
         sema::analysis_result &sema;
 
-        // HIR has return only as the last thing a function does. Everything else is rewritten while lowering:
+        // HIR has no break or continue, and return only as the last thing a function does. Everything else
+        // is rewritten while lowering:
         //   - statements after an `if` with one branch that always leaves move into the other branch;
-        //   - `return` inside a loop sets the flag `brk`, which the loop condition tests;
+        //   - `break`, and `return` inside a loop, set the flag `brk`, which the loop condition tests;
         //   - when a statement only might leave, a flag records that it did and guards what follows:
         //     `go` for the rest of a loop body, `ret` (with the value in `val`) for the rest of a function.
         struct loop_ctx {
@@ -290,6 +291,16 @@ namespace qthu::js2ct::hir {
                 return lower_unreachable(fc, rest, mod);
             }
 
+            if (std::holds_alternative<ast::brk>(s.data)) {
+                end_loop(fc, out);
+                return lower_unreachable(fc, rest, mod);
+            }
+
+            if (std::holds_alternative<ast::cont>(s.data)) {
+                end_iteration(fc, out);
+                return lower_unreachable(fc, rest, mod);
+            }
+
             auto *ifs = std::get_if<ast::if_stmt>(&s.data);
             std::vector<ast::stmt *> then_stmts, else_stmts;
             bool may_continue_after_both = false;
@@ -349,7 +360,7 @@ namespace qthu::js2ct::hir {
         // The flag a loop needs if its body can leave it early.
         std::optional<sema::binding_id> make_break_flag(ast::stmt &body) {
             const exits e = find_exits(body);
-            if (e.returns)
+            if (e.breaks || e.returns)
                 return fresh_binding();
             return std::nullopt;
         }
@@ -468,14 +479,10 @@ namespace qthu::js2ct::hir {
                                       expr_id e = lower_expr(fc, es.value);
                                       return append_stmt(fc, stmt{.data = stmt::expr_stmt{e}});
                                   },
-                                  // lower_stmts hands this to lower_leaving instead
+                                  // lower_stmts hands these to lower_leaving instead
                                   [ & ](ast::ret &) -> stmt_id { throw std::logic_error("unexpected return"); },
-                                  [ & ](ast::brk &) -> stmt_id {
-                                      return append_stmt(fc, stmt{.data = stmt::brk{}});
-                                  },
-                                  [ & ](ast::cont &) -> stmt_id {
-                                      return append_stmt(fc, stmt{.data = stmt::cont{}});
-                                  },
+                                  [ & ](ast::brk &) -> stmt_id { throw std::logic_error("unexpected break"); },
+                                  [ & ](ast::cont &) -> stmt_id { throw std::logic_error("unexpected continue"); },
                               }, s.data);
         }
 

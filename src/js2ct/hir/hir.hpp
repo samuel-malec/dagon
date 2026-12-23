@@ -114,12 +114,6 @@ namespace qthu::js2ct::hir {
             std::optional<expr_id> value;
         };
 
-        struct brk {
-        };
-
-        struct cont {
-        };
-
         struct assert_stmt {
             expr_id arg;
         };
@@ -131,8 +125,6 @@ namespace qthu::js2ct::hir {
             if_stmt,
             loop_stmt,
             ret_stmt,
-            brk,
-            cont,
             assert_stmt
         > data;
     };

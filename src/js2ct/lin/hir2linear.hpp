@@ -442,12 +442,6 @@ namespace qthu::js2ct::lin {
                                argument arg = lower_expr(sink, env, as.arg);
                                sink.push_back(instr{assert_data{arg}});
                            },
-                           [&](const hir::stmt::brk &) {
-                               error("'break' is not supported yet");
-                           },
-                           [&](const hir::stmt::cont &) {
-                               error("'continue' is not supported yet");
-                           },
                        }, node.data);
         }
 
