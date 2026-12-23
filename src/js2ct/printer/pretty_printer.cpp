@@ -2,6 +2,7 @@
 #include <functional>
 
 #include "pretty_printer.hpp"
+#include "../../common/number.hpp"
 #include "../../common/visit.hpp"
 
 namespace qthu::js2ct::print {
@@ -9,8 +10,8 @@ namespace qthu::js2ct::print {
         pad(out, depth);
 
         std::visit(overloaded{
-                       [ & ](ast::int_lit &lit) {
-                           out << "[ int_lit ] " << lit.value << '\n';
+                       [ & ](ast::num_lit &lit) {
+                           out << "[ num_lit ] " << number_to_string(lit.value) << '\n';
                        },
                        [ & ](ast::bool_lit &lit) {
                            out << "[ bool_lit ] " << std::boolalpha << lit.value << '\n';
@@ -221,7 +222,7 @@ namespace qthu::js2ct::print {
 
     void pretty_printer::print_lin_constant(std::ostream &out, const lin::constant &c) {
         std::visit(overloaded{
-                       [ & ](uint64_t i) { out << i; },
+                       [ & ](double n) { out << number_to_string(n); },
                        [ & ](bool b) { out << (b ? "true" : "false"); },
                        [ & ](std::monostate) { out << "undefined"; },
                    }, c);
@@ -460,8 +461,8 @@ namespace qthu::js2ct::print {
         const auto &node = fn.get(e);
 
         std::visit(overloaded{
-                       [ & ](const hir::expr::int_lit &lit) {
-                           out << "[int_lit:" << node.typ << "] " << lit.value;
+                       [ & ](const hir::expr::num_lit &lit) {
+                           out << "[num_lit:" << node.typ << "] " << number_to_string(lit.value);
                        },
                        [ & ](const hir::expr::bool_lit &lit) {
                            out << "[bool_lit:" << node.typ << "] " << (lit.value ? "true" : "false");

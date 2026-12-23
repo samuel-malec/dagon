@@ -19,8 +19,8 @@ namespace qthu::js2ct::hir {
     };
 
     struct expr {
-        struct int_lit {
-            std::uint64_t value;
+        struct num_lit {
+            double value;
         };
 
         struct bool_lit {
@@ -79,7 +79,7 @@ namespace qthu::js2ct::hir {
         };
 
         type typ;
-        std::variant<int_lit, bool_lit, str_lit, undefined_lit, var, unary, binary, assign, call, member,
+        std::variant<num_lit, bool_lit, str_lit, undefined_lit, var, unary, binary, assign, call, member,
             object_lit, array_lit, member_assign>
         data;
     };

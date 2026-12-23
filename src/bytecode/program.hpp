@@ -7,6 +7,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <format>
+#include <variant>
 
 #include "encoder.hpp"
 
@@ -34,6 +35,12 @@ namespace qthu::bc {
         uint8_t var_kind = 0;
     };
 
+    struct function_index {
+        uint32_t value; // into program.functions
+    };
+
+    using constant = std::variant<function_index, double>;
+
     struct function_bytecode {
         std::string name;
         uint16_t arg_count = 0;
@@ -48,7 +55,7 @@ namespace qthu::bc {
         std::vector<vardef> vardefs;
         std::vector<closure_var> closure_vars;
 
-        std::vector<uint32_t> cpool_funcs; // indices into program.functions
+        std::vector<constant> cpool;
         std::vector<uint8_t> bytecode; // raw opcode stream
         std::map<std::string, uint32_t> local_labels;
     };
@@ -94,11 +101,11 @@ namespace qthu::bc {
             const uint16_t var_ref_count = fn.var_ref_count;
             const int32_t closure_var_count = static_cast<int32_t>(fn.closure_vars.size());
 
-            std::vector<uint32_t> cpool = fn.cpool_funcs;
+            std::vector<constant> cpool = fn.cpool;
             if (fn_index == 0 && cpool.empty() && functions.size() > 1) {
                 cpool.reserve(functions.size() - 1);
                 for (uint32_t i = 1; i < functions.size(); ++i)
-                    cpool.push_back(i);
+                    cpool.push_back(function_index{i});
             }
             const int32_t cpool_count = static_cast<int32_t>(cpool.size());
             const int32_t byte_code_len = static_cast<int32_t>(fn.bytecode.size());
@@ -146,8 +153,13 @@ namespace qthu::bc {
 
             result.insert(result.end(), fn.bytecode.begin(), fn.bytecode.end());
 
-            for (uint32_t child: cpool)
-                encode_function_object(result, child, active_stack);
+            for (const constant &c: cpool)
+                if (auto *child = std::get_if<function_index>(&c))
+                    encode_function_object(result, child->value, active_stack);
+                else {
+                    result.push_back(0x06); // BC_TAG_FLOAT64
+                    encode_f64(result, std::get<double>(c));
+                }
 
             active_stack.pop_back();
         }

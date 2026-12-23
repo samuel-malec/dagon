@@ -346,7 +346,7 @@ namespace qthu::js2ct::sema {
 
         void resolve_expr(ast::expr &e, scope_id curr_scope) {
             std::visit(overloaded{
-                           [ & ](ast::int_lit &) {
+                           [ & ](ast::num_lit &) {
                                // Nothing to resolve -- no identifiers in a literal.
                            },
                            [ & ](ast::bool_lit &) {

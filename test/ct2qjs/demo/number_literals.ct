@@ -1,0 +1,49 @@
+; Literals that do not fit in 32 bits, or are not whole, are stored as doubles.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1.5 → a1
+        jsvalue cons_2 → b1
+        jsvalue mul a1 b1 → c1
+        jsvalue cons_3 → d1          ; 1.5 * 2 === 3
+        jsvalue seq? c1 d1 → ok1
+        jsvalue assert ok1
+
+        jsvalue cons_0.1 → a2
+        jsvalue cons_0.2 → b2
+        jsvalue add a2 b2 → c2
+        jsvalue cons_0.3 → d2
+        jsvalue sne? c2 d2 → ok2     ; 0.1 + 0.2 !== 0.3
+        jsvalue assert ok2
+
+        jsvalue cons_2147483647 → a3
+        jsvalue cons_1 → b3
+        jsvalue add a3 b3 → c3
+        jsvalue cons_2147483648 → d3 ; the first integer that needs a double
+        jsvalue seq? c3 d3 → ok3
+        jsvalue assert ok3
+
+        jsvalue cons_2147483648 → a4
+        jsvalue neg a4 → b4
+        jsvalue cons_0 → c4
+        jsvalue bor b4 c4 → d4       ; -2147483648 | 0 === -2147483648
+        jsvalue cons_2147483648 → e4
+        jsvalue neg e4 → f4
+        jsvalue seq? d4 f4 → ok4
+        jsvalue assert ok4
+
+        jsvalue cons_99999999999999999999 → a5
+        jsvalue cons_100000000000000000000 → b5 ; same double
+        jsvalue seq? a5 b5 → ok5
+        jsvalue assert ok5
+
+        num cons_2.5 → a6
+        num cons_2.5 → b6
+        num add a6 b6 → c6
+        num cons_5.0 → d6            ; 5.0 is the integer 5
+        jsvalue seq? c6 d6 → ok6
+        jsvalue assert ok6
+    )
+)

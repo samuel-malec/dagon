@@ -1,4 +1,7 @@
+#include <algorithm>
 #include <charconv>
+#include <cmath>
+#include <cstdlib>
 #include <limits>
 
 #include "codegen.hpp"
@@ -46,7 +49,31 @@ namespace qthu::ct2qjs {
         builder.add_label(end_label);
     }
 
-    void codegen::emit_builtin(const lowered_insn &insn, uint32_t uid) {
+    // digits, or digits.digits
+    static std::optional<double> parse_number(const std::string &text) {
+        const size_t dot = text.find('.');
+        const std::string whole = text.substr(0, dot);
+        const std::string fraction = dot == std::string::npos ? "0" : text.substr(dot + 1);
+
+        for (const std::string &part: {whole, fraction})
+            if (part.empty() || !std::ranges::all_of(part, [](unsigned char c) { return c >= '0' && c <= '9'; }))
+                return std::nullopt;
+
+        return std::strtod(text.c_str(), nullptr);
+    }
+
+    void codegen::emit_number(double value, uint32_t owner_fn_id) {
+        if (value <= std::numeric_limits<int32_t>::max() && value == std::trunc(value)) {
+            builder.add_instr(as::push_i32_(static_cast<int32_t>(value)));
+            return;
+        }
+
+        auto &cpool = patches[1 + owner_fn_id].cpool;
+        builder.add_instr(as::push_const_(static_cast<int32_t>(cpool.size())));
+        cpool.push_back(value);
+    }
+
+    void codegen::emit_builtin(const lowered_insn &insn, uint32_t owner_fn_id) {
         auto get1 = [&](const lowered_insn &insn) {
             builder.add_instr(as::get_loc_(insn.slots_in[0]));
         };
@@ -330,18 +357,13 @@ namespace qthu::ct2qjs {
                 return;
             }
 
-            uint64_t result{};
-            auto [ptr, ec] = std::from_chars(name.data() + offset, name.data() + name.size(), result);
-
-            if (ec == std::errc::invalid_argument || ptr != name.data() + name.size())
+            const auto value = parse_number(std::string(suffix));
+            if (!value)
                 throw std::runtime_error(std::string(name) + std::string(" argument of cons_ is not a number"));
-            if (ec == std::errc::result_out_of_range ||
-                result > static_cast<uint64_t>(std::numeric_limits<int32_t>::max()))
-                throw std::runtime_error(
-                    std::string(name) + ": numeric literal is out of range for the current i32-only "
-                    "encoding (max " + std::to_string(std::numeric_limits<int32_t>::max()) + ")");
+            if (std::isinf(*value))
+                throw std::runtime_error(std::string(name) + ": numeric literal is out of range for a double");
 
-            builder.add_instr(as::push_i32_(static_cast<int32_t>(result)));
+            emit_number(*value, owner_fn_id);
             builder.add_instr(as::put_loc_(insn.slots_out[0]));
 
             return;

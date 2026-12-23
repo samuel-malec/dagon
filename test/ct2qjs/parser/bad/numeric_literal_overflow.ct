@@ -1,8 +1,0 @@
-structure main
-(
-    run = λ
-    (
-        jsvalue cons_124999750000 → %0
-        jsvalue drop %0
-    )
-)

@@ -41,12 +41,12 @@ namespace qthu::js2ct {
 
         if (match(cat::number)) {
             auto tok = fetch();
-            uint64_t n{};
+            double n{};
             auto [p, ec] = std::from_chars(tok.data.data(), tok.data.data() + tok.data.size(), n);
             if (ec != std::errc() || p != tok.data.data() + tok.data.size())
                 error(tok, "Invalid numeric literal");
 
-            return ast::expr{.loc = tok.loc, .data = ast::int_lit{n}};
+            return ast::expr{.loc = tok.loc, .data = ast::num_lit{n}};
         }
 
         if (auto t = match_any(cat::keyword, "true", "false")) {

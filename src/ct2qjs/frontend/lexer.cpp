@@ -12,7 +12,8 @@ namespace qthu::ct2qjs {
                    ch >= 0x00b0 && ch < 0x00c0 ||
                    ch >= 0x1d62 && ch < 0x1d66 ||
                    ch == U'?' || ch == U'_' ||
-                   ch == U'\'' || ch == U'%';
+                   ch == U'\'' || ch == U'%' ||
+                   ch == U'.' && token_data().starts_with("cons_"); // cons_1.5
         return false;
     }
 

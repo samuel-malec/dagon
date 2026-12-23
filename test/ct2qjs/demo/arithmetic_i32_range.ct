@@ -1,6 +1,4 @@
-; The i32-only literal encoding must not limit computed values: results that
-; leave the i32 range have to turn into doubles instead of wrapping around.
-; cons_2147483647 (INT32_MAX) is the largest literal ct2qjs accepts.
+; Results that leave the i32 range have to turn into doubles instead of wrapping around.
 
 structure main
 (

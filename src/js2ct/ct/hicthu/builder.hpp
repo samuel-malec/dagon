@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "../../../common/number.hpp"
 #include "../../lin/linear.hpp"
 #include "../../printer/pretty_printer.hpp"
 #include "../../sema/analysis.hpp"
@@ -173,8 +174,8 @@ namespace qthu::js2ct::cthu {
             for (auto &i: ins) {
                 std::visit(overloaded{
                                [ & ](lin::cons_data &cd) {
-                                   if (auto *int_val = std::get_if<uint64_t>(&cd.c))
-                                       emit(curr_fn, "jsvalue", "cons_" + std::to_string(*int_val), {}, {cd.target});
+                                   if (auto *num_val = std::get_if<double>(&cd.c))
+                                       emit(curr_fn, "jsvalue", "cons_" + number_to_string(*num_val), {}, {cd.target});
                                    else if (auto *bool_val = std::get_if<bool>(&cd.c))
                                        emit(curr_fn, "jsvalue", "cons_" + std::string(*bool_val ? "true" : "false"),
                                             {}, {cd.target});

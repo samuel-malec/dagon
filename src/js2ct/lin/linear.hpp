@@ -18,7 +18,7 @@ namespace qthu::js2ct::lin {
         return lhs.id < rhs.id;
     }
 
-    using constant = std::variant<uint64_t, bool, std::monostate>;
+    using constant = std::variant<double, bool, std::monostate>;
     using argument = std::variant<constant, value>;
 
     struct instr;

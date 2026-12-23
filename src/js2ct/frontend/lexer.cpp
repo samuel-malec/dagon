@@ -73,7 +73,7 @@ namespace qthu::js2ct {
         }
 
         // number
-        if (try_unsigned()) {
+        if (try_number()) {
             push(cat::number);
             return;
         }

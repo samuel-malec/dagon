@@ -76,7 +76,7 @@ namespace qthu::js2ct::lin {
             const auto &node = fn.get(eid);
 
             return std::visit(overloaded{
-                                  [ & ](const hir::expr::int_lit &lit) -> argument {
+                                  [ & ](const hir::expr::num_lit &lit) -> argument {
                                       value target = vn.fresh();
                                       sink.push_back(instr{cons_data{.c = lit.value, .target = target}});
                                       return target;
@@ -173,7 +173,7 @@ namespace qthu::js2ct::lin {
                                       for (size_t idx = 0; idx < al.elements.size(); ++idx) {
                                           value key_val = vn.fresh();
                                           sink.push_back(instr{
-                                              cons_data{.c = static_cast<uint64_t>(idx), .target = key_val}
+                                              cons_data{.c = static_cast<double>(idx), .target = key_val}
                                           });
 
                                           argument val = lower_expr(sink, env, al.elements[idx]);

@@ -1,0 +1,57 @@
+; A double literal inside a function that is compiled as a jump-based loop:
+; sum = 0; for (i = 0; i < 100000; i++) sum += 0.5
+structure main
+(
+    loop = λ i sum → out
+    (
+        jsvalue dup i → i1 i2
+        jsvalue cons_100000 → limit
+        jsvalue lt? i1 limit → c
+        jsvalue dup c → c1 c2
+        jsvalue not c2 → c3
+
+        main body → b
+        main exit → e
+        main frame → f
+        f_j2_j opt c1 b → alt1
+        f_j2_j opt c3 e → alt2
+        f_j2_j join alt1 alt2 f → next
+        f_j2_j call next i2 sum → out
+    )
+
+    body = λ i sum → out
+    (
+        jsvalue cons_1 → one
+        jsvalue add i one → i1
+        jsvalue cons_0.5 → half
+        jsvalue add sum half → sum1
+        main loop → self
+        f_j2_j call self i1 sum1 → out
+    )
+
+    exit = λ i sum → out
+    (
+        jsvalue drop i
+        jsvalue move sum → out
+    )
+
+    frame = λ A B i sum → out
+    (
+        jsvalue dup i → i1 i2
+        jsvalue dup sum → s1 s2
+        f_j2_j call A i1 s1 → a
+        f_j2_j call B i2 s2 → b
+        jsvalue join a b → out
+    )
+
+    run = λ
+    (
+        jsvalue cons_0 → i
+        jsvalue cons_0 → sum
+        main loop → l
+        f_j2_j call l i sum → r
+        jsvalue cons_50000 → expected
+        jsvalue seq? r expected → ok
+        jsvalue assert ok
+    )
+)

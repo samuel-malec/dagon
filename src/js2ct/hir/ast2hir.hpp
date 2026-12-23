@@ -33,8 +33,8 @@ namespace qthu::js2ct::hir {
             std::optional<expr_id> folded;
 
             std::visit(overloaded{
-                           [ & ](ast::int_lit &il) {
-                               res.data = expr::int_lit{.value = il.value};
+                           [ & ](ast::num_lit &il) {
+                               res.data = expr::num_lit{.value = il.value};
                            },
                            [ & ](ast::bool_lit &bl) {
                                res.data = expr::bool_lit{.value = bl.value};

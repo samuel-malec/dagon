@@ -1,5 +1,6 @@
 #pragma once
 
+#include <bit>
 #include <cstdint>
 #include <vector>
 #include <string>
@@ -38,6 +39,10 @@ namespace qthu::bc {
 
     inline void encode_i32(bytes &buf, int32_t val) {
         encode_int_le(buf, val, 4);
+    }
+
+    inline void encode_f64(bytes &buf, double val) {
+        encode_int_le(buf, std::bit_cast<uint64_t>(val), 8);
     }
 
     inline void encode_leb128_u(bytes &buf, uint32_t val) {
