@@ -117,7 +117,7 @@ namespace qthu::ct2qjs {
             builder.add_instr(as::sub_());
             builder.add_instr(as::get_loc_(insn.slots_in[0]));
             builder.add_instr(as::swap_());
-            builder.add_instr(as::put_field_(js_atom_length));
+            builder.add_instr(as::put_field_(bc::js_atom_length));
             builder.add_instr(as::get_loc_(insn.slots_in[0]));
             builder.add_instr(as::put_loc_(insn.slots_out[1]));
             builder.add_instr(as::put_loc_(insn.slots_out[0]));

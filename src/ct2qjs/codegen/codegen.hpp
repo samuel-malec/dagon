@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../asm/asmbuilder.hpp"
+#include "../../bytecode/atoms.hpp"
 #include "../../bytecode/program.hpp"
 #include "../ir/ir.hpp"
 
@@ -13,9 +14,6 @@
 #include <vector>
 
 namespace qthu::ct2qjs {
-    inline constexpr uint32_t js_atom_end = 243;
-    inline constexpr uint32_t js_atom_length = 50;
-
     struct fn_patch {
         std::vector<uint32_t> cpool_funcs;
         std::vector<bc::closure_var> closure_vars;
@@ -33,7 +31,7 @@ namespace qthu::ct2qjs {
         std::string make_label() { return std::format("lab{}", label_counter++); }
 
         uint32_t register_atom(const std::string &s) {
-            const uint32_t index = js_atom_end + static_cast<uint32_t>(1 + ir.fns.size() + custom_atoms.size());
+            const uint32_t index = bc::js_atom_end + static_cast<uint32_t>(1 + ir.fns.size() + custom_atoms.size());
             custom_atoms.push_back(s);
             return index;
         }
