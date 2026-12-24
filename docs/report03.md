@@ -2,7 +2,7 @@
 
 ## Vypracoval: Samuel Malec
 
-Nasledujúci dokument reprezentuje priebežnú správu projektu: Vývoj prekladačov pre jazyk Cthulhu (MUNI/33/0029/2026).
+Nasledujúci dokument reprezentuje priebežnú správu k tretiemu bloku projektu: Vývoj prekladačov pre jazyk Cthulhu (MUNI/33/0029/2026).
 
 Zdrojový kód spolu s testami je verejne dostupný na https://github.com/samuel-malec/dagon pod tagom s názvom "blok-3".
 
