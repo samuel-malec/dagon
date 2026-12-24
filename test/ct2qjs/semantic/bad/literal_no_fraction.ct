@@ -1,0 +1,11 @@
+; expect-error: argument of cons_ is not a number
+; A decimal point needs digits on both sides.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1. → a
+        jsvalue drop a
+    )
+)

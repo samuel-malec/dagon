@@ -349,6 +349,8 @@ namespace qthu::ct2qjs {
                 return err;
 
             atom op_atom = prog.get(op.data);
+            if (out.functions.contains(op_atom) || out.builtin_ops.contains(op_atom))
+                return error(op, op.data, " already defined in this structure");
 
             if (peek(token::lambda)) {
                 fetch();

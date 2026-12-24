@@ -1,0 +1,17 @@
+; expect-error: run already defined in this structure
+; The second definition used to replace the first one silently.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_0 → a
+        jsvalue assert a
+    )
+
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue assert a
+    )
+)

@@ -1,0 +1,11 @@
+; expect-error: jsvalue::copy: expects 1 input(s) and 1 output(s) per its declared signature, got 0 and 1
+; Used to crash the compiler.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue copy → c
+        jsvalue drop c
+    )
+)

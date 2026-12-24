@@ -91,13 +91,13 @@ namespace qthu::ct2qjs {
 
         char32_t peek() const {
             assert(ptr < data.size());
-            auto [ch, rem] = decode_utf8(data.substr(ptr));
+            auto [ch, rem] = decode_utf8(data.substr(ptr), false);
             return ch;
         }
 
         void shift(int n = 1) {
             auto all = data.substr(ptr);
-            auto [ch, rem] = decode_utf8(all);
+            auto [ch, rem] = decode_utf8(all, false);
             ptr += all.size() - rem.size();
 
             if (n > 1)
@@ -134,7 +134,7 @@ namespace qthu::ct2qjs {
             for (auto expect: s) {
                 if (all.empty())
                     return false;
-                auto [ch, rem] = decode_utf8(all);
+                auto [ch, rem] = decode_utf8(all, false);
                 if (ch != expect)
                     return false;
                 all = rem;

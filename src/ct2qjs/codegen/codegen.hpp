@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../asm/asmbuilder.hpp"
+#include "../../bytecode/atoms.hpp"
 #include "../../bytecode/program.hpp"
 #include "../ir/ir.hpp"
 
@@ -13,11 +14,8 @@
 #include <vector>
 
 namespace qthu::ct2qjs {
-    inline constexpr uint32_t js_atom_end = 243;
-    inline constexpr uint32_t js_atom_length = 50;
-
     struct fn_patch {
-        std::vector<uint32_t> cpool_funcs;
+        std::vector<bc::constant> cpool;
         std::vector<bc::closure_var> closure_vars;
         bool capture_all = false;
     };
@@ -33,7 +31,7 @@ namespace qthu::ct2qjs {
         std::string make_label() { return std::format("lab{}", label_counter++); }
 
         uint32_t register_atom(const std::string &s) {
-            const uint32_t index = js_atom_end + static_cast<uint32_t>(1 + ir.fns.size() + custom_atoms.size());
+            const uint32_t index = bc::js_atom_end + static_cast<uint32_t>(1 + ir.fns.size() + custom_atoms.size());
             custom_atoms.push_back(s);
             return index;
         }
@@ -52,7 +50,9 @@ namespace qthu::ct2qjs {
                 patches.resize(idx + 1);
         }
 
-        void emit_builtin(const lowered_insn &insn, uint32_t uid);
+        void emit_number(double value, uint32_t owner_fn_id);
+
+        void emit_builtin(const lowered_insn &insn, uint32_t owner_fn_id);
 
         void emit_fn_opt(const lowered_insn &insn);
 
@@ -63,10 +63,10 @@ namespace qthu::ct2qjs {
             builder.add_function("__toplevel__", 0, static_cast<uint16_t>(ir.fns.size()), 256);
             ensure_patch(0);
             patches[0].capture_all = true;
-            patches[0].cpool_funcs.reserve(ir.fns.size());
+            patches[0].cpool.reserve(ir.fns.size());
 
             for (uint32_t id = 0; id < ir.fns.size(); ++id) {
-                patches[0].cpool_funcs.push_back(1 + id);
+                patches[0].cpool.push_back(bc::function_index{1 + id});
                 builder.add_instr(fclosure_(id));
                 builder.add_instr(put_loc_(id));
             }
@@ -90,7 +90,7 @@ namespace qthu::ct2qjs {
             using namespace qthu::as;
             switch (insn.resolved.kind) {
                 case resolved_insn::kind_t::builtin:
-                    emit_builtin(insn, insn_uid);
+                    emit_builtin(insn, owner_fn_id);
                     break;
 
                 case resolved_insn::kind_t::fn_ref: {
@@ -325,7 +325,7 @@ namespace qthu::ct2qjs {
 
             for (uint32_t i = 0; i < bc_prog.functions.size(); ++i) {
                 ensure_patch(i);
-                bc_prog.functions[i].cpool_funcs = patches[i].cpool_funcs;
+                bc_prog.functions[i].cpool = patches[i].cpool;
                 bc_prog.functions[i].closure_vars = patches[i].closure_vars;
 
                 if (patches[i].capture_all)

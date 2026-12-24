@@ -313,7 +313,7 @@ namespace qthu::ct2qjs {
 
             const bool num_literal = op_name.size() > 5 && op_name.starts_with("cons_") &&
                                      std::ranges::all_of(op_name.substr(5), [](unsigned char c) {
-                                         return std::isdigit(c);
+                                         return std::isdigit(c) || c == '.';
                                      });
             if (op_name.starts_with("cons_") && (stru_name == "jsvalue" || (stru_name == "num" && num_literal))) {
                 std::string builtin_name = "qjs_val_";

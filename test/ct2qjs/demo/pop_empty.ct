@@ -1,0 +1,24 @@
+; pop on an empty array gives undefined and leaves the array empty and usable.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_arr → s0
+        jsvalue pop s0 → x s1
+        jsvalue undef? x → ok1
+        jsvalue assert ok1
+
+        jsvalue cons_7 → seven
+        jsvalue push s1 seven → s2
+        jsvalue pop s2 → y s3
+        jsvalue cons_7 → seven2
+        jsvalue seq? y seven2 → ok2
+        jsvalue assert ok2
+
+        jsvalue pop s3 → z s4
+        jsvalue undef? z → ok3
+        jsvalue assert ok3
+        jsvalue drop s4
+    )
+)

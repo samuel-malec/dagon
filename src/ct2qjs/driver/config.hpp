@@ -23,7 +23,7 @@ namespace qthu::ct2qjs {
 
     inline config parse_config(int argc, char *const*argv) {
         if (argc < 1)
-            throw std::runtime_error("Usage: ./ct2qjs file.js [-o out]\n");
+            throw std::runtime_error("Usage: ./ct2qjs file.ct -p path [-o out]\n");
 
         if (strcmp(argv[0], "-h") == 0) {
             help();

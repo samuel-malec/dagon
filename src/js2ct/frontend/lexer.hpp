@@ -95,11 +95,12 @@ namespace qthu::js2ct {
             return b;
         }
 
-        bool try_unsigned() {
+        // 42, 1.5, 1e21
+        bool try_number() {
             if (sv.empty())
                 return false;
 
-            uint64_t res{};
+            double res{};
             auto [xptr, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), res);
             if (ec != std::errc())
                 return false;

@@ -66,6 +66,17 @@ signature bitwise[ T ]
     shr  ∷ T × T → T
 )
 
+signature runtime[ T, B ]
+(
+    not      ∷ T → B
+    copy     ∷ T → T
+    assert   ∷ T → ∅
+    cons_obj ∷ ∅ → T
+    cons_arr ∷ ∅ → T
+    get      ∷ T × T → T
+    set      ∷ T × T × T → T
+)
+
 ; base signature for functions ( although this will most likely have to change once we support first-class functions )
 signature f₁¹[ F, S, B, I, O ] : simple[ F, S, B ]
 (

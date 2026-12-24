@@ -14,8 +14,8 @@ namespace qthu::js2ct::ast {
     using expr_ptr = std::unique_ptr<expr>;
     using stmt_ptr = std::unique_ptr<stmt>;
 
-    struct int_lit {
-        std::uint64_t value;
+    struct num_lit {
+        double value;
     };
 
     struct bool_lit {
@@ -73,7 +73,7 @@ namespace qthu::js2ct::ast {
         location loc;
 
         std::variant<
-            int_lit,
+            num_lit,
             bool_lit,
             str_lit,
             undefined_lit,

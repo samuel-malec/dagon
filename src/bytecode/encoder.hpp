@@ -1,8 +1,11 @@
 #pragma once
 
+#include <bit>
 #include <cstdint>
 #include <vector>
 #include <string>
+
+#include "../common/utf8.hpp"
 
 namespace qthu::bc {
     using bytes = std::vector<uint8_t>;
@@ -38,6 +41,10 @@ namespace qthu::bc {
         encode_int_le(buf, val, 4);
     }
 
+    inline void encode_f64(bytes &buf, double val) {
+        encode_int_le(buf, std::bit_cast<uint64_t>(val), 8);
+    }
+
     inline void encode_leb128_u(bytes &buf, uint32_t val) {
         do {
             uint8_t byte = val & 0x7f;
@@ -65,10 +72,28 @@ namespace qthu::bc {
         encode_leb128_u(buf, atom_index << 1);
     }
 
+    // QuickJS stores a string as Latin-1 if every character fits in a byte, and as UTF-16 otherwise;
+    // the lowest bit of the length says which. `str` is UTF-8.
     inline void encode_string(bytes &buf, const std::string &str) {
-        uint32_t len = str.size();
-        encode_leb128_u(buf, (len << 1));
-        for (char c: str)
-            buf.push_back(static_cast<uint8_t>(c));
+        std::u16string units;
+        bool wide = false;
+
+        for (std::string_view rest = str; !rest.empty();) {
+            auto [ch, next] = decode_utf8(rest, false);
+            rest = next;
+            wide |= ch > 0xFF;
+            if (ch > 0xFFFF) {
+                units.push_back(static_cast<char16_t>(0xD800 + ((ch - 0x10000) >> 10)));
+                units.push_back(static_cast<char16_t>(0xDC00 + ((ch - 0x10000) & 0x3FF)));
+            } else
+                units.push_back(static_cast<char16_t>(ch));
+        }
+
+        encode_leb128_u(buf, static_cast<uint32_t>(units.size() << 1 | wide));
+        for (char16_t u: units)
+            if (wide)
+                encode_u16(buf, u);
+            else
+                encode_u8(buf, static_cast<uint8_t>(u));
     }
 } // namespace qthu

@@ -32,18 +32,18 @@ test/explore_js2ct.sh test/js2ct/e2e/point.js
 
 ## What is supported
 
-- Literals & types: `int`, `bool`, `string` — all as a single boxed jsvalue, no real type distinctions beyond that.
+- Literals & types: numbers (`1`, `1.5`, `1e21`), `bool`, `undefined`, `string` with the escapes `\n \t \r \\ \'` — all as a single boxed jsvalue, no real type distinctions beyond that.
 - Operators: `+ - * / %`, unary `+/-`, `== != === !== < <= > >=`, `&& ||` (short-circuit), `!`, `& | ^ ~ << >>`.
 - Variables: let, reassignment, compound assignment
-- Control flow: if/else (tail and non-tail position, including early-return guard clauses), while, do-while, for.
+- Control flow: if/else, while, do-while, for, `break`, `continue`, and `return` anywhere in a function, including inside loops.
 - Functions: declarations, calls, any number of params, recursion.
 - Objects/arrays: literals with inline values, dot and bracket access, mutation, array push/pop via index assignment.
 - Strings: literals, equality/inequality, + concatenation.
 
 ## Notable omissions
 
-- `break` and `continue`
 - closures
+- calling a function with fewer or more arguments than it declares
 - classes, switch, try/catch, arrow functions, typeof/instanceof
 - computed object keys {[expr]: v} and multi-level assignment targets (a.b.c = v)
 

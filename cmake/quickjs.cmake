@@ -3,7 +3,9 @@ include(FetchContent)
 FetchContent_Declare(
     quickjs
     GIT_REPOSITORY https://github.com/bellard/quickjs.git
-    GIT_TAG master
+    # Pinned: ct2qjs writes QuickJS's bytecode format by hand (src/bytecode/program.hpp), so a different
+    # revision can silently change what the bytes mean. BC_VERSION is 5 here.
+    GIT_TAG 535a7c250ff4a577ec36c3e103daab6dadeea650
 )
 
 FetchContent_MakeAvailable(quickjs)

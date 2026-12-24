@@ -1,0 +1,12 @@
+; expect-error: jsvalue::get: expects 2 input(s) and 1 output(s) per its declared signature, got 1 and 1
+; Used to compile to bytecode that crashed QuickJS.
+
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_arr → a
+        jsvalue get a → c
+        jsvalue drop c
+    )
+)

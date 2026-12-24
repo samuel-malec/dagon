@@ -1,0 +1,9 @@
+structure main
+(
+    run = λ
+    (
+        jsvalue cons_1 → a
+        jsvalue assert a
+    )
+)
+; ends in the first byte of a two-byte character �
