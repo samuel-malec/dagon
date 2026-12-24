@@ -1,10 +1,10 @@
-# Priebežná správa k projektu
+# Priebežná správa k tretiemu bloku projektu
 
 ## Vypracoval: Samuel Malec
 
 Nasledujúci dokument reprezentuje priebežnú správu projektu: Vývoj prekladačov pre jazyk Cthulhu (MUNI/33/0029/2026).
 
-Zdrojový kód spolu s testami je verejne dostupný na https://github.com/samuel-malec/dagon.
+Zdrojový kód spolu s testami je verejne dostupný na https://github.com/samuel-malec/dagon pod tagom s názvom "blok-3".
 
 Keďže do tejto doby sa testovanie `ct2qjs` spoliehalo na ručne napísaný QuickJS bajtkód, bolo náročné vytvárať a
 overovať nové testy.
